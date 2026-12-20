@@ -96,7 +96,7 @@ export interface AuditReport {
   extractedText: string;
   /** Comparaciones de ofertas guardadas para este CV */
   jobMatches?: readonly JobMatchResult[];
-  /** @deprecated Compatibilidad con informes guardados antes de múltiples ofertas */
+  /** Compatibilidad con informes guardados antes de múltiples ofertas */
   jobMatch?: JobMatchResult;
 }
 

@@ -74,7 +74,7 @@ procesa todo directamente en tu navegador:
 STACK TECNICO
 -------------
 
-- Astro 5 (SSG) + islas interactivas React 19 (client:only="react")
+- Astro 7 (SSG) + islas interactivas React 19 (client:only="react")
 - TypeScript (strict)
 - SCSS modular con @layer, mixins y tokens (sin Tailwind CSS)
 - pnpm con versiones exactas fijadas (.npmrc con save-exact=true)
