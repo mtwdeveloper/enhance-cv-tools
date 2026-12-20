@@ -1,0 +1,42 @@
+---
+import { SITE_CONFIG } from '../config/site';
+import { getTranslations } from '../i18n';
+import Header from '../components/astro/Header.astro';
+import Footer from '../components/astro/Footer.astro';
+import '../styles/main.scss';
+
+interface Props {
+  title?: string;
+  description?: string;
+  hideFooter?: boolean;
+}
+
+const t = getTranslations(SITE_CONFIG.defaultLocale);
+const {
+  title = t.meta.defaultTitle,
+  description = t.meta.defaultDescription,
+  hideFooter = false,
+} = Astro.props;
+const currentPath = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang={SITE_CONFIG.defaultLocale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline src="/theme-init.js"></script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido-principal">{t.nav.skipToContent}</a>
+    <Header currentPath={currentPath} />
+    <main id="contenido-principal">
+      <slot />
+    </main>
+    {!hideFooter && <Footer />}
+  </body>
+</html>

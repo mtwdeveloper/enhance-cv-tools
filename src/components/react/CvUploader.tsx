@@ -1,0 +1,286 @@
+import { useId, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
+import { SITE_CONFIG } from '../../config/site';
+import { analyzeCv } from '../../engine/analyzeCv';
+import {
+  MAX_PDF_SIZE_BYTES,
+  PdfExtractionError,
+  extractPdfDocument,
+} from '../../engine/pdf/extractPdf';
+import { saveLocalReport } from '../../engine/storage/localReport';
+import type { AuditReport } from '../../engine/types';
+import './CvUploader.scss';
+
+type UploadMode = 'pdf' | 'text';
+
+const MIN_TEXT_LENGTH = 40;
+
+export default function CvUploader() {
+  const [mode, setMode] = useState<UploadMode>('pdf');
+  const [pastedText, setPastedText] = useState('');
+  const [isDragging, setIsDragging] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [completedReport, setCompletedReport] = useState<AuditReport | null>(null);
+
+  const fileInputId = useId();
+  const textareaId = useId();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  async function finalizeAnalysis(report: AuditReport): Promise<void> {
+    await saveLocalReport(report);
+    setCompletedReport(report);
+  }
+
+  async function handlePdfFile(file: File): Promise<void> {
+    setErrorMessage(null);
+    setCompletedReport(null);
+
+    if (file.size > MAX_PDF_SIZE_BYTES) {
+      setErrorMessage('El archivo supera el límite de 10 MB. Prueba a comprimir el PDF o pegar el texto.');
+      return;
+    }
+
+    setIsProcessing(true);
+    try {
+      const doc = await extractPdfDocument(file, SITE_CONFIG.defaultLocale);
+      const report = analyzeCv(doc);
+      await finalizeAnalysis(report);
+    } catch (error) {
+      if (error instanceof PdfExtractionError) {
+        setErrorMessage(error.message);
+      } else {
+        setErrorMessage('Ocurrió un error al procesar el PDF en local. Prueba a pegar el texto del CV.');
+      }
+    } finally {
+      setIsProcessing(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  }
+
+  function handleFileChange(event: ChangeEvent<HTMLInputElement>): void {
+    const file = event.target.files?.[0];
+    if (file) {
+      void handlePdfFile(file);
+    }
+  }
+
+  function handleDragOver(event: DragEvent<HTMLDivElement>): void {
+    event.preventDefault();
+    if (!isDragging) setIsDragging(true);
+  }
+
+  function handleDragLeave(event: DragEvent<HTMLDivElement>): void {
+    event.preventDefault();
+    setIsDragging(false);
+  }
+
+  function handleDrop(event: DragEvent<HTMLDivElement>): void {
+    event.preventDefault();
+    setIsDragging(false);
+    const file = event.dataTransfer.files?.[0];
+    if (file) {
+      void handlePdfFile(file);
+    }
+  }
+
+  async function handleAnalyzeText(): Promise<void> {
+    setErrorMessage(null);
+    setCompletedReport(null);
+
+    const trimmed = pastedText.trim();
+    if (trimmed.length < MIN_TEXT_LENGTH) {
+      setErrorMessage('Pega al menos unas líneas de tu currículum (mínimo 40 caracteres) para poder evaluarlo.');
+      return;
+    }
+
+    setIsProcessing(true);
+    try {
+      const report = analyzeCv({
+        text: trimmed,
+        sourceType: 'text',
+        locale: SITE_CONFIG.defaultLocale,
+      });
+      await finalizeAnalysis(report);
+    } catch {
+      setErrorMessage('No se pudo guardar el informe en tu navegador. Comprueba que IndexedDB no esté bloqueado.');
+    } finally {
+      setIsProcessing(false);
+    }
+  }
+
+  function handleReset(): void {
+    setCompletedReport(null);
+    setErrorMessage(null);
+  }
+
+  const reportUrl = completedReport
+    ? `${SITE_CONFIG.routes.report}?id=${encodeURIComponent(completedReport.id)}`
+    : SITE_CONFIG.routes.report;
+
+  return (
+    <div className="uploader">
+      {!completedReport && (
+        <div className="uploader__tabs" role="tablist" aria-label="Método de entrada">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'pdf'}
+            className={`uploader__tab${mode === 'pdf' ? ' is-active' : ''}`}
+            onClick={() => {
+              setMode('pdf');
+              setErrorMessage(null);
+            }}
+          >
+            Subir PDF
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'text'}
+            className={`uploader__tab${mode === 'text' ? ' is-active' : ''}`}
+            onClick={() => {
+              setMode('text');
+              setErrorMessage(null);
+            }}
+          >
+            Pegar texto
+          </button>
+        </div>
+      )}
+
+      {!completedReport && mode === 'pdf' && (
+        <div
+          className={`uploader__dropzone${isDragging ? ' is-dragging' : ''}`}
+          role="button"
+          tabIndex={0}
+          aria-describedby={`${fileInputId}-hint`}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+          onClick={() => fileInputRef.current?.click()}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              fileInputRef.current?.click();
+            }
+          }}
+        >
+          <input
+            ref={fileInputRef}
+            id={fileInputId}
+            type="file"
+            accept=".pdf,application/pdf"
+            className="uploader__file-input"
+            onChange={handleFileChange}
+            disabled={isProcessing}
+          />
+          <span className="uploader__icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M12 16V4M12 4l-4 4M12 4l4 4" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" strokeLinecap="round" />
+            </svg>
+          </span>
+          <p className="uploader__drop-title">Arrastra tu CV en PDF aquí o haz clic para seleccionarlo</p>
+          <p id={`${fileInputId}-hint`} className="uploader__drop-hint">
+            Máximo 10 MB · Procesamiento local en tu navegador · Nunca se sube a ningún servidor
+          </p>
+        </div>
+      )}
+
+      {!completedReport && mode === 'text' && (
+        <div className="uploader__textarea-wrap">
+          <label htmlFor={textareaId} className="uploader__label">
+            Pega el contenido completo de tu currículum
+          </label>
+          <textarea
+            id={textareaId}
+            className="uploader__textarea"
+            placeholder="Ejemplo: Nombre, email, perfil profesional, experiencia con viñetas, formación, competencias, idiomas..."
+            value={pastedText}
+            onChange={(event) => setPastedText(event.target.value)}
+            disabled={isProcessing}
+          />
+          <div className="uploader__actions">
+            <span className="uploader__char-count">
+              {pastedText.trim().length} caracteres
+            </span>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => void handleAnalyzeText()}
+              disabled={isProcessing}
+            >
+              Analizar texto en local
+            </button>
+          </div>
+        </div>
+      )}
+
+      {isProcessing && (
+        <div className="uploader__loading" role="status" aria-live="polite">
+          <span>Analizando tu currículum en local...</span>
+        </div>
+      )}
+
+      {errorMessage && (
+        <div className="uploader__error" role="alert">
+          {errorMessage}
+        </div>
+      )}
+
+      {completedReport && (
+        <div className="uploader__ready" role="status" aria-live="polite">
+          <div className="uploader__ready-top">
+            <div>
+              <p className="uploader__ready-title">Análisis completado en local</p>
+              <p className="uploader__ready-summary">
+                {completedReport.fileName
+                  ? `Archivo analizado: ${completedReport.fileName}`
+                  : 'Texto analizado desde tu navegador'}
+                {' · '}
+                {completedReport.metrics.wordCount} palabras
+              </p>
+            </div>
+            <div className="uploader__score-pill" aria-label={`Puntuación global: ${completedReport.overallScore} sobre 100`}>
+              <span className="uploader__score-value">{completedReport.overallScore}</span>
+              <span className="uploader__score-max">/100</span>
+            </div>
+          </div>
+
+          <div className="uploader__counts">
+            {completedReport.counts.critical > 0 && (
+              <span className="uploader__count uploader__count--critical">
+                {completedReport.counts.critical} crítico{completedReport.counts.critical === 1 ? '' : 's'}
+              </span>
+            )}
+            <span className="uploader__count uploader__count--recommended">
+              {completedReport.counts.recommended} recomendado{completedReport.counts.recommended === 1 ? '' : 's'}
+            </span>
+            <span className="uploader__count uploader__count--good">
+              {completedReport.counts.good} punto{completedReport.counts.good === 1 ? '' : 's'} fuerte{completedReport.counts.good === 1 ? '' : 's'}
+            </span>
+          </div>
+
+          <div className="uploader__ready-actions">
+            <a
+              href={reportUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-primary"
+            >
+              Abrir informe en nueva pestaña
+            </a>
+            <a href={reportUrl} className="btn">
+              Ver aquí
+            </a>
+            <button type="button" className="btn" onClick={handleReset}>
+              Analizar otro CV
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

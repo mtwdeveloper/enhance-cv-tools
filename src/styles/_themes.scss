@@ -1,0 +1,110 @@
+@mixin light-palette {
+  --surface-page: #f5f4ef;
+  --surface-subtle: #eceae2;
+  --surface-card: #faf9f5;
+  --surface-elevated: #f0eee7;
+
+  --text-primary: #181a1f;
+  --text-secondary: #4e535e;
+  --text-muted: #6c727f;
+
+  --border-subtle: #dcd9ce;
+  --border-strong: #c5c1b4;
+
+  /* Acentos semánticos derivados de la escala verde corporativa */
+  --color-accent: var(--green-700);
+  --color-accent-hover: var(--green-800);
+  --color-accent-bg: var(--green-700);
+  --color-accent-bg-hover: var(--green-800);
+  --color-accent-fg: #f5f4ef;
+  --color-accent-soft: var(--green-100);
+  --color-accent-soft-hover: var(--green-200);
+  --color-accent-border: var(--green-300);
+
+  /* Semántica de diagnóstico (rojo y ámbar reservados solo para error/aviso) */
+  --status-ok: var(--green-700);
+  --status-ok-bg: var(--green-100);
+  --status-warn: #9a5b08;
+  --status-warn-bg: #f7edd9;
+  --status-error: #a62626;
+  --status-error-bg: #f8e4e4;
+
+  /* Foco accesible */
+  --color-focus: var(--green-700);
+}
+
+@mixin dark-palette {
+  --surface-page: #0e1013;
+  --surface-subtle: #15181d;
+  --surface-card: #181b21;
+  --surface-elevated: #1f232b;
+
+  --text-primary: #f2f4f7;
+  --text-secondary: #a0a7b4;
+  --text-muted: #7a8291;
+
+  --border-subtle: #272b34;
+  --border-strong: #3a404d;
+
+  /* Acentos semánticos derivados de la escala verde corporativa */
+  --color-accent: var(--green-400);
+  --color-accent-hover: var(--green-300);
+  --color-accent-bg: var(--green-500);
+  --color-accent-bg-hover: var(--green-400);
+  --color-accent-fg: var(--green-950);
+  --color-accent-soft: var(--green-950);
+  --color-accent-soft-hover: var(--green-900);
+  --color-accent-border: var(--green-800);
+
+  /* Semántica de diagnóstico (rojo y ámbar reservados solo para error/aviso) */
+  --status-ok: var(--green-400);
+  --status-ok-bg: var(--green-950);
+  --status-warn: #fbbf24;
+  --status-warn-bg: #2b210e;
+  --status-error: #f87171;
+  --status-error-bg: #2d1416;
+
+  /* Foco accesible */
+  --color-focus: var(--green-400);
+}
+
+@layer theme {
+  :root {
+    color-scheme: light dark;
+
+    /* Gradación corporativa de verdes (DoctorCV) */
+    --green-50: #effaf2;
+    --green-100: #d8f3e0;
+    --green-200: #b3e5c4;
+    --green-300: #7fd19d;
+    --green-400: #4ade80;
+    --green-500: #22c55e;
+    --green-600: #169447;
+    --green-700: #156d39;
+    --green-800: #14532e;
+    --green-900: #0f3d23;
+    --green-950: #092415;
+
+    /* Base clara (sin blanco puro) para máximo soporte entre navegadores */
+    @include light-palette;
+  }
+
+  /* Respeta la preferencia del sistema cuando no hay override explícito a claro */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+      @include dark-palette;
+      color-scheme: dark;
+    }
+  }
+
+  /* Overrides explícitos fiables en Chrome, Vivaldi, Firefox y Safari */
+  :root[data-theme='light'] {
+    @include light-palette;
+    color-scheme: light;
+  }
+
+  :root[data-theme='dark'] {
+    @include dark-palette;
+    color-scheme: dark;
+  }
+}

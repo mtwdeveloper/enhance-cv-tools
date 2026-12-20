@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../config/site';
+import { getTranslations } from '../i18n';
+import ReportView from '../components/react/ReportView';
+
+const t = getTranslations(SITE_CONFIG.defaultLocale);
+---
+
+<BaseLayout
+  title={t.meta.reportTitle}
+  description={t.meta.reportDescription}
+>
+  <section class="report-shell">
+    <div class="container">
+      <header class="report-shell__header">
+        <span class="badge-accent">Informe local sin distracciones</span>
+        <h1>{t.report.heading}</h1>
+      </header>
+
+      <ReportView client:only="react" />
+    </div>
+  </section>
+</BaseLayout>
+
+<style lang="scss">
+  .report-shell {
+    padding-block: var(--space-10);
+  }
+
+  .report-shell__header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    margin-block-end: var(--space-8);
+  }
+</style>

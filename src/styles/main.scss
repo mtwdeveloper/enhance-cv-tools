@@ -1,0 +1,161 @@
+@use 'layers';
+@use 'reset';
+@use 'tokens';
+@use 'themes';
+@use 'mixins' as *;
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.6;
+    background-color: var(--surface-page);
+    color: var(--text-primary);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  main {
+    flex: 1;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    font-weight: 650;
+    color: var(--text-primary);
+  }
+
+  h1 {
+    font-size: var(--text-3xl);
+  }
+
+  h2 {
+    font-size: var(--text-2xl);
+  }
+
+  h3 {
+    font-size: var(--text-lg);
+  }
+
+  p {
+    color: var(--text-secondary);
+  }
+
+  a {
+    color: var(--color-accent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    transition: color var(--transition-fast);
+
+    &:hover {
+      color: var(--color-accent-hover);
+      text-decoration-thickness: 2px;
+    }
+  }
+
+  :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+    @include focus-ring;
+  }
+}
+
+@layer components {
+  .container {
+    @include container;
+  }
+
+  .container-narrow {
+    @include container(var(--container-narrow));
+  }
+
+  .skip-link {
+    @include sr-only;
+
+    &:focus {
+      position: fixed;
+      inset-block-start: var(--space-3);
+      inset-inline-start: var(--space-3);
+      width: auto;
+      height: auto;
+      padding: var(--space-2) var(--space-4);
+      clip-path: none;
+      overflow: visible;
+      white-space: normal;
+      z-index: 100;
+      background-color: var(--surface-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+    }
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding-block: 0.625rem;
+    padding-inline: 1.125rem;
+    font-size: var(--text-sm);
+    font-weight: 550;
+    line-height: 1.25;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background-color: var(--surface-card);
+    color: var(--text-primary);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast),
+      color var(--transition-fast);
+
+    &:hover:not(:disabled) {
+      background-color: var(--surface-elevated);
+      border-color: var(--border-strong);
+    }
+
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+  }
+
+  .btn-primary {
+    background-color: var(--color-accent-bg);
+    border-color: transparent;
+    color: var(--color-accent-fg);
+
+    &:hover:not(:disabled) {
+      background-color: var(--color-accent-bg-hover);
+      border-color: transparent;
+    }
+  }
+
+  .badge {
+    @include pill-badge;
+  }
+
+  .badge-accent {
+    @include pill-badge;
+    background-color: var(--color-accent-soft);
+    border-color: var(--color-accent-border);
+    color: var(--color-accent);
+  }
+
+  .card {
+    @include card-surface;
+    padding: var(--space-6);
+  }
+}
+
+@layer utilities {
+  .sr-only {
+    @include sr-only;
+  }
+}

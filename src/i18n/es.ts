@@ -1,0 +1,116 @@
+import { SITE_CONFIG } from '../config/site';
+import type { TranslationDictionary } from './types';
+
+export const es: TranslationDictionary = {
+  meta: {
+    defaultTitle: `${SITE_CONFIG.brandName} — Guía basada en evidencia y análisis local de tu CV`,
+    defaultDescription:
+      'Aprende a crear un currículum eficaz según fuentes oficiales (UE, SEPE, AEPD y universidades) y analiza tu PDF 100% en local sin subir tus datos a ningún servidor.',
+    methodologyTitle: `Metodología y fuentes oficiales — ${SITE_CONFIG.brandName}`,
+    methodologyDescription:
+      'Consulta los organismos oficiales, sindicatos y fuentes académicas que respaldan cada recomendación del analizador.',
+    privacyTitle: `Privacidad 100% local — ${SITE_CONFIG.brandName}`,
+    privacyDescription:
+      'Tu currículum nunca sale de tu navegador. Conoce cómo funciona el procesamiento y almacenamiento local.',
+    reportTitle: `Informe de tu CV — ${SITE_CONFIG.brandName}`,
+    reportDescription:
+      'Consulta las recomendaciones detalladas de tu currículum sin distracciones y descárgalas en PDF o formato editable.',
+  },
+  nav: {
+    skipToContent: 'Saltar al contenido principal',
+    home: 'Inicio',
+    analyze: 'Analizar CV',
+    methodology: 'Metodología y fuentes',
+    privacy: 'Privacidad',
+    legalNotice: 'Aviso legal',
+    cookies: 'Cookies',
+    switchToDark: 'Cambiar a modo oscuro',
+    switchToLight: 'Cambiar a modo claro',
+  },
+  home: {
+    badge: 'Gratuito siempre · Sin registro · Sin cookies · 100% local',
+    heroTitle: 'Cómo hacer un buen currículum (basado en fuentes oficiales, no en gurús)',
+    heroLead:
+      'Un servicio gratuito y orientado a la privacidad que funciona íntegramente en tu navegador. Directrices claras respaldadas por Europass, SEPE, AEPD y universidades. ¿Ya tienes un CV hecho? Sube tu PDF sin que tus datos salgan de tu ordenador.',
+    heroCtaPrimary: 'Ya tengo un CV: subir PDF',
+    heroCtaSecondary: 'Ver fuentes oficiales',
+    privacyPill: 'Gratuito hoy y siempre · Sin cookies · Cero envíos a servidores.',
+    guidelinesHeading: 'Directrices esenciales para un currículum eficaz',
+    guidelinesIntro:
+      'Antes de analizar tu documento, estas son las cuatro bases que coinciden en los manuales oficiales europeos, la normativa de protección de datos y la evidencia en selección de personal.',
+    uploadBadge: 'Procesamiento 100% local · PDF o texto',
+    uploadHeading: 'Analiza tu currículum en tu propio navegador',
+    uploadIntro:
+      'Sube tu PDF o pega el texto de tu CV. Al terminar el análisis local podrás abrir el informe completo en una pestaña dedicada sin distracciones y descargarlo en PDF o formato editable.',
+    uploadRegionLabel: 'Zona de carga del currículum',
+    uploadPlaceholderNote:
+      'El módulo interactivo de carga de PDF y análisis determinista se conectará aquí en la Fase 1 del MVP.',
+    sourcesHeading: 'Cada recomendación cita su fuente',
+    sourcesIntro:
+      'No improvisamos consejos ni copiamos mitos virales. Estas son las instituciones y organismos de referencia que alimentan nuestras reglas.',
+    sourcesCta: 'Explorar metodología y todas las fuentes',
+  },
+  methodology: {
+    heading: 'Metodología y fuentes oficiales',
+    intro:
+      'Todas las reglas de análisis de esta herramienta se apoyan en documentación pública de organismos europeos, administraciones de empleo, autoridades de protección de datos, sindicatos y centros universitarios de orientación profesional.',
+    commitmentTitle: 'Compromiso de gratuidad y privacidad local',
+    commitmentBody:
+      'Este proyecto es un servicio gratuito y siempre lo será: sin cuentas obligatorias, sin muros de pago y sin cookies de seguimiento. Tanto la lectura de la información como el análisis de tu currículum y la exportación de informes ocurren de forma local en tu propio navegador.',
+    sourcesSectionTitle: 'Catálogo de fuentes verificadas',
+    responsible: {
+      heading: 'Responsable del proyecto',
+      whoHeading: 'Quién está detrás',
+      whoBody:
+        'Soy Marco Torres Walker (mtwdev), desarrollador web Full-Stack y Frontend con experiencia en diseño digital, UX/UI y arquitectura web. Diseño y mantengo esta herramienta de forma independiente, sin patrocinadores ni acuerdos comerciales con plataformas de empleo o generadores de CV.',
+      linkedinLabel: 'LinkedIn',
+      githubLabel: 'GitHub',
+      whyHeading: 'Por qué y para qué he creado esta web',
+      whyParagraphs: [
+        'Buscar trabajo ya es bastante exigente como para encontrarse además con herramientas que cobran cuotas elevadas, obligan a registrarse o piden subir tus datos personales a un servidor externo solo para revisar tu currículum.',
+        'Creé este proyecto para ofrecer una alternativa gratuita siempre, privada por diseño y transparente: todo se analiza en local dentro de tu propio navegador y cada recomendación se apoya en fuentes públicas, sindicales, académicas o profesionales verificables, evitando consejos sin fundamento de redes sociales.',
+      ],
+    },
+  },
+  privacy: {
+    heading: 'Privacidad 100% local en tu navegador',
+    intro:
+      'Hemos diseñado este servicio gratuito para que puedas revisar tu currículum con total tranquilidad: el archivo se lee y evalúa íntegramente en la memoria de tu dispositivo, sin cuentas, sin cookies y sin servidores intermedios.',
+    guarantees: [
+      {
+        title: 'Cero subidas a servidores',
+        description:
+          'Ni el archivo PDF ni el texto extraído abandonan tu navegador. Puedes comprobarlo en la pestaña Network de las herramientas de desarrollo.',
+      },
+      {
+        title: 'Sin cookies ni rastreo',
+        description:
+          'No utilizamos cookies propias ni de terceros, ni analítica invasiva. Solo guardamos en tu navegador tu preferencia de tema claro/oscuro.',
+      },
+      {
+        title: 'Almacenamiento temporal bajo tu control',
+        description:
+          'Para abrir el informe en una pestaña sin distracciones usamos almacenamiento local efímero en tu propio navegador, con un botón visible para borrarlo en cualquier momento.',
+      },
+      {
+        title: 'Exportación directa en tu equipo',
+        description:
+          'Cuando descargas tu informe en PDF o formato editable (.docx), el archivo se genera localmente en tu ordenador sin pasar por servicios externos.',
+      },
+    ],
+  },
+  report: {
+    heading: 'Informe de análisis de tu CV',
+    emptyStateTitle: 'Todavía no hay ningún informe cargado en esta sesión',
+    emptyStateBody:
+      'Vuelve a la página de inicio para subir tu PDF o pegar el texto de tu currículum y generar un análisis local.',
+    emptyStateCta: 'Ir a analizar mi CV',
+  },
+  footer: {
+    tagline: 'Servicio gratuito siempre, transparente, sin cookies y 100% local.',
+    privacyNote: 'Ningún dato de tu CV se envía a servidores externos.',
+    createdByPrefix: 'Creado por',
+    createdBySuffix: 'sin patrocinadores.',
+    rights: `${SITE_CONFIG.brandName} · Proyecto abierto al rigor y la privacidad.`,
+  },
+};

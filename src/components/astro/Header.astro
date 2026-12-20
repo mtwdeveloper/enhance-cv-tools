@@ -1,0 +1,187 @@
+---
+import { SITE_CONFIG } from '../../config/site';
+import { getTranslations } from '../../i18n';
+
+interface Props {
+  currentPath?: string;
+}
+
+const { currentPath = '/' } = Astro.props;
+const t = getTranslations(SITE_CONFIG.defaultLocale);
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a href={SITE_CONFIG.routes.home} class="site-brand">
+      <span class="site-brand__mark" aria-hidden="true">+</span>
+      <span class="site-brand__name">{SITE_CONFIG.brandName}</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Navegación principal">
+      <a
+        href={SITE_CONFIG.routes.uploadSection}
+        class:list={['site-nav__link', { 'is-active': currentPath === SITE_CONFIG.routes.home }]}
+      >
+        {t.nav.analyze}
+      </a>
+      <a
+        href={SITE_CONFIG.routes.methodology}
+        class:list={[
+          'site-nav__link',
+          { 'is-active': currentPath.startsWith(SITE_CONFIG.routes.methodology) },
+        ]}
+      >
+        {t.nav.methodology}
+      </a>
+      <a
+        href={SITE_CONFIG.routes.privacy}
+        class:list={[
+          'site-nav__link',
+          { 'is-active': currentPath.startsWith(SITE_CONFIG.routes.privacy) },
+        ]}
+      >
+        {t.nav.privacy}
+      </a>
+
+      <button type="button" class="theme-toggle" data-theme-toggle>
+        <span class="theme-toggle__to-dark">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <span class="sr-only">{t.nav.switchToDark}</span>
+        </span>
+        <span class="theme-toggle__to-light">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <span class="sr-only">{t.nav.switchToLight}</span>
+        </span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<script is:inline src="/theme-toggle.js" defer></script>
+
+<style lang="scss">
+  @use '../../styles/mixins' as *;
+
+  .site-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 20;
+    background-color: color-mix(in srgb, var(--surface-page) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border-block-end: 1px solid var(--border-subtle);
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 3.75rem;
+  }
+
+  .site-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    text-decoration: none;
+    color: var(--text-primary);
+    font-weight: 650;
+    font-size: var(--text-base);
+    letter-spacing: -0.02em;
+  }
+
+  .site-brand__mark {
+    display: inline-grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-accent-bg);
+    color: var(--color-accent-fg);
+    font-weight: 700;
+    font-size: var(--text-sm);
+    line-height: 1;
+  }
+
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+
+    @include mq('sm') {
+      gap: var(--space-5);
+    }
+  }
+
+  .site-nav__link {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    text-decoration: none;
+    padding-block: var(--space-1);
+    transition: color var(--transition-fast);
+
+    &:hover,
+    &.is-active {
+      color: var(--text-primary);
+    }
+  }
+
+  .theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 2.125rem;
+    height: 2.125rem;
+    padding: 0;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-card);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast),
+      color var(--transition-fast);
+
+    &:hover {
+      background-color: var(--surface-elevated);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+  }
+
+  /* Por defecto (modo claro): mostrar icono de cambio a oscuro */
+  .theme-toggle__to-light {
+    display: none;
+  }
+
+  .theme-toggle__to-dark {
+    display: inline-flex;
+  }
+
+  /* Cuando el sistema está en oscuro y no hay override explícito a claro */
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) {
+      .theme-toggle__to-dark {
+        display: none;
+      }
+
+      .theme-toggle__to-light {
+        display: inline-flex;
+      }
+    }
+  }
+
+  /* Cuando el usuario fija explícitamente el modo oscuro */
+  :global(:root[data-theme='dark']) {
+    .theme-toggle__to-dark {
+      display: none;
+    }
+
+    .theme-toggle__to-light {
+      display: inline-flex;
+    }
+  }
+</style>

@@ -1,0 +1,112 @@
+---
+import { SITE_CONFIG } from '../../config/site';
+import { getTranslations } from '../../i18n';
+
+const t = getTranslations(SITE_CONFIG.defaultLocale);
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div class="site-footer__brand">
+      <p class="site-footer__title">{SITE_CONFIG.brandName}</p>
+      <p class="site-footer__tagline">{t.footer.tagline}</p>
+      <p class="site-footer__author">
+        {t.footer.createdByPrefix}{' '}
+        <a href={SITE_CONFIG.routes.responsible} class="site-footer__author-link">
+          {SITE_CONFIG.author.handle}
+        </a>{' '}
+        {t.footer.createdBySuffix}
+      </p>
+    </div>
+
+    <div class="site-footer__meta">
+      <nav class="site-footer__links" aria-label="Enlaces del pie de página">
+        <a href={SITE_CONFIG.routes.methodology}>{t.nav.methodology}</a>
+        <a href={SITE_CONFIG.routes.legalNotice}>{t.nav.legalNotice}</a>
+        <a href={SITE_CONFIG.routes.privacy}>{t.nav.privacy}</a>
+        <a href={SITE_CONFIG.routes.cookies}>{t.nav.cookies}</a>
+      </nav>
+      <p class="site-footer__note">{t.footer.privacyNote}</p>
+    </div>
+  </div>
+</footer>
+
+<style lang="scss">
+  @use '../../styles/mixins' as *;
+
+  .site-footer {
+    border-block-start: 1px solid var(--border-subtle);
+    padding-block: var(--space-8);
+    margin-block-start: var(--space-16);
+    background-color: var(--surface-subtle);
+  }
+
+  .site-footer__inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+
+    @include mq('md') {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  .site-footer__title {
+    font-weight: 650;
+    color: var(--text-primary);
+    font-size: var(--text-sm);
+    margin-block-end: var(--space-1);
+  }
+
+  .site-footer__tagline,
+  .site-footer__note {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+
+  .site-footer__author {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin-block-start: var(--space-1);
+  }
+
+  .site-footer__author-link {
+    font-weight: 600;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.15em;
+
+    &:hover {
+      color: var(--color-accent);
+    }
+  }
+
+  .site-footer__meta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+
+    @include mq('md') {
+      align-items: flex-end;
+      text-align: end;
+    }
+  }
+
+  .site-footer__links {
+    display: flex;
+    gap: var(--space-4);
+    font-size: var(--text-xs);
+
+    a {
+      color: var(--text-secondary);
+      text-decoration: none;
+
+      &:hover {
+        color: var(--text-primary);
+      }
+    }
+  }
+</style>

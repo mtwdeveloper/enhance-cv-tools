@@ -1,0 +1,88 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../config/site';
+import { getLegalContent } from '../data/legal';
+
+const legal = getLegalContent(SITE_CONFIG.defaultLocale);
+const page = legal.notice;
+---
+
+<BaseLayout title={page.title} description={page.description}>
+  <section class="legal-page">
+    <div class="container container-narrow">
+      <header class="legal-page__header">
+        <span class="badge-accent">{page.badge}</span>
+        <h1>{page.heading}</h1>
+        <p class="legal-page__updated">{legal.lastUpdated}</p>
+      </header>
+
+      <div class="legal-sections">
+        {
+          page.sections.map((section) => (
+            <article id={section.id} class="card legal-card">
+              <h2>{section.heading}</h2>
+              {section.paragraphs.map((paragraph) => (
+                <p>{paragraph}</p>
+              ))}
+              {section.bullets && (
+                <ul class="legal-list">
+                  {section.bullets.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              )}
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style lang="scss">
+  .legal-page {
+    padding-block: var(--space-12);
+  }
+
+  .legal-page__header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    margin-block-end: var(--space-8);
+  }
+
+  .legal-page__updated {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+
+  .legal-sections {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .legal-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+
+    h2 {
+      font-size: var(--text-lg);
+    }
+
+    p {
+      font-size: var(--text-sm);
+    }
+  }
+
+  .legal-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding-inline-start: var(--space-5);
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+  }
+</style>

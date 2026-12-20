@@ -1,0 +1,257 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../config/site';
+import { getTranslations } from '../i18n';
+import { OFFICIAL_SOURCES } from '../data/sources';
+import { getCoreGuidelines } from '../data/guidelines';
+import CvUploader from '../components/react/CvUploader';
+
+const t = getTranslations(SITE_CONFIG.defaultLocale);
+const coreGuidelines = getCoreGuidelines(SITE_CONFIG.defaultLocale);
+
+const sourceMap = new Map(OFFICIAL_SOURCES.map((source) => [source.id, source]));
+const featuredSources = OFFICIAL_SOURCES.slice(0, 6);
+---
+
+<BaseLayout title={t.meta.defaultTitle} description={t.meta.defaultDescription}>
+  <section class="hero">
+    <div class="container hero__inner">
+      <span class="badge-accent">{t.home.badge}</span>
+      <h1 class="hero__title">{t.home.heroTitle}</h1>
+      <p class="hero__lead">{t.home.heroLead}</p>
+
+      <div class="hero__actions">
+        <a href="#analizar-cv" class="btn btn-primary">{t.home.heroCtaPrimary}</a>
+        <a href={SITE_CONFIG.routes.methodology} class="btn">{t.home.heroCtaSecondary}</a>
+      </div>
+
+      <p class="hero__privacy">{t.home.privacyPill}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section__header">
+        <h2>{t.home.guidelinesHeading}</h2>
+        <p>{t.home.guidelinesIntro}</p>
+      </div>
+
+      <div class="guidelines-grid">
+        {
+          coreGuidelines.map((item) => (
+            <article class="card guideline-card">
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+              <div class="guideline-card__sources">
+                {item.sourceIds.map((id) => {
+                  const source = sourceMap.get(id);
+                  if (!source) return null;
+                  return (
+                    <a
+                      href={`${SITE_CONFIG.routes.methodology}#fuente-${source.id}`}
+                      class="badge guideline-card__source-link"
+                    >
+                      {source.shortLabel}
+                    </a>
+                  );
+                })}
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="analizar-cv" class="section upload-band">
+    <div class="container container-narrow">
+      <div class="card upload-panel">
+        <span class="badge">{t.home.uploadBadge}</span>
+        <h2>{t.home.uploadHeading}</h2>
+        <p>{t.home.uploadIntro}</p>
+
+        <CvUploader client:only="react" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section__header">
+        <h2>{t.home.sourcesHeading}</h2>
+        <p>{t.home.sourcesIntro}</p>
+      </div>
+
+      <div class="sources-preview">
+        {
+          featuredSources.map((source) => (
+            <article class="card source-chip">
+              <div class="source-chip__top">
+                <span class="badge">{source.scope}</span>
+                <a
+                  href={source.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="source-chip__title-link"
+                >
+                  {source.shortLabel}
+                </a>
+              </div>
+              <p>{source.summary}</p>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="section__footer">
+        <a href={SITE_CONFIG.routes.methodology} class="btn">{t.home.sourcesCta}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style lang="scss">
+  @use '../styles/mixins' as *;
+
+  .hero {
+    padding-block: var(--space-16) var(--space-12);
+    border-block-end: 1px solid var(--border-subtle);
+  }
+
+  .hero__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-5);
+    max-width: 50rem;
+    margin-inline: auto;
+  }
+
+  .hero__title {
+    text-wrap: balance;
+  }
+
+  .hero__lead {
+    font-size: var(--text-lg);
+    line-height: 1.6;
+    max-width: 62ch;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-block-start: var(--space-2);
+  }
+
+  .hero__privacy {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+
+  .section {
+    padding-block: var(--space-12);
+  }
+
+  .section__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin-block-end: var(--space-8);
+    max-width: 44rem;
+  }
+
+  .section__footer {
+    margin-block-start: var(--space-6);
+  }
+
+  .guidelines-grid {
+    display: grid;
+    gap: var(--space-4);
+
+    @include mq('md') {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .guideline-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+
+    p {
+      font-size: var(--text-sm);
+    }
+  }
+
+  .guideline-card__sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-block-start: auto;
+  }
+
+  .guideline-card__source-link {
+    text-decoration: none;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast),
+      color var(--transition-fast);
+
+    &:hover {
+      background-color: var(--color-accent-soft);
+      border-color: var(--color-accent-border);
+      color: var(--color-accent);
+    }
+  }
+
+  .upload-band {
+    scroll-margin-block-start: 4.5rem;
+    background-color: var(--surface-subtle);
+    border-block: 1px solid var(--border-subtle);
+  }
+
+  .upload-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+
+  .sources-preview {
+    display: grid;
+    gap: var(--space-4);
+
+    @include mq('md') {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .source-chip {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+
+    p {
+      font-size: var(--text-sm);
+    }
+  }
+
+  .source-chip__top {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--text-primary);
+  }
+
+  .source-chip__title-link {
+    font-weight: 650;
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+
+    &:hover {
+      color: var(--color-accent);
+      text-decoration: underline;
+    }
+  }
+</style>
