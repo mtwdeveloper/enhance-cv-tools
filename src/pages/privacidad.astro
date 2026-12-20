@@ -20,34 +20,30 @@ const page = legal.privacy;
       </header>
 
       <div class="guarantees-list">
-        {
-          t.privacy.guarantees.map((item) => (
-            <article class="card guarantee-card">
-              <h2>{item.title}</h2>
-              <p>{item.description}</p>
-            </article>
-          ))
-        }
+        {t.privacy.guarantees.map((item) => (
+          <article class="card guarantee-card">
+            <h2>{item.title}</h2>
+            <p>{item.description}</p>
+          </article>
+        ))}
       </div>
 
       <div class="legal-sections">
-        {
-          page.sections.map((section) => (
-            <article id={section.id} class="card legal-card">
-              <h2>{section.heading}</h2>
-              {section.paragraphs.map((paragraph) => (
-                <p>{paragraph}</p>
-              ))}
-              {section.bullets && (
-                <ul class="legal-list">
-                  {section.bullets.map((item) => (
-                    <li>{item}</li>
-                  ))}
-                </ul>
-              )}
-            </article>
-          ))
-        }
+        {page.sections.map((section) => (
+          <article id={section.id} class="card legal-card">
+            <h2>{section.heading}</h2>
+            {section.paragraphs.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+            {section.bullets && (
+              <ul class="legal-list">
+                {section.bullets.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            )}
+          </article>
+        ))}
       </div>
     </div>
   </section>

@@ -31,40 +31,38 @@ const page = legal.cookies;
               </tr>
             </thead>
             <tbody>
-              {
-                page.storageEntries.map((entry) => (
-                  <tr>
-                    <td><code>{entry.key}</code></td>
-                    <td>{entry.technology}</td>
-                    <td>{entry.purpose}</td>
-                    <td>{entry.duration}</td>
-                    <td>{entry.personalData}</td>
-                  </tr>
-                ))
-              }
+              {page.storageEntries.map((entry) => (
+                <tr>
+                  <td>
+                    <code>{entry.key}</code>
+                  </td>
+                  <td>{entry.technology}</td>
+                  <td>{entry.purpose}</td>
+                  <td>{entry.duration}</td>
+                  <td>{entry.personalData}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
       </article>
 
       <div class="legal-sections">
-        {
-          page.sections.map((section) => (
-            <article id={section.id} class="card legal-card">
-              <h2>{section.heading}</h2>
-              {section.paragraphs.map((paragraph) => (
-                <p>{paragraph}</p>
-              ))}
-              {section.bullets && (
-                <ul class="legal-list">
-                  {section.bullets.map((item) => (
-                    <li>{item}</li>
-                  ))}
-                </ul>
-              )}
-            </article>
-          ))
-        }
+        {page.sections.map((section) => (
+          <article id={section.id} class="card legal-card">
+            <h2>{section.heading}</h2>
+            {section.paragraphs.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+            {section.bullets && (
+              <ul class="legal-list">
+                {section.bullets.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            )}
+          </article>
+        ))}
       </div>
     </div>
   </section>

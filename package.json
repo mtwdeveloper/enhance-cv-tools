@@ -1,14 +1,16 @@
 {
   "name": "doctorcv",
-  "type": "module",
   "version": "0.1.0",
   "private": true,
-  "packageManager": "pnpm@12.6.0",
+  "type": "module",
   "scripts": {
     "dev": "astro dev --host 127.0.0.1",
     "build": "astro check && astro build",
     "preview": "astro preview --host 127.0.0.1",
     "check": "astro check",
+    "lint": "oxlint",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
     "test": "vitest run",
     "test:watch": "vitest"
   },
@@ -27,8 +29,11 @@
     "@astrojs/check": "0.9.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
     "sass": "1.109.0",
     "typescript": "5.9.3",
     "vitest": "3.2.7"
-  }
+  },
+  "packageManager": "pnpm@12.6.0"
 }

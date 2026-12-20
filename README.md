@@ -33,7 +33,7 @@ Muchas herramientas para revisar CVs exigen registro, cobran suscripciones eleva
   - **Afinidad temática opcional con IA local** en Web Worker (`@huggingface/transformers` con `Xenova/paraphrase-multilingual-MiniLM-L12-v2` cuantizado `q8`, ~120 MB descargados una sola vez a la caché del navegador, mostrando el coseno bruto y recalibrada para evitar falsos `100%`). No sustituye la revisión de requisitos concretos de ESCO; los datos de tu CV nunca abandonan tu dispositivo.
 - **Privacidad y legalidad:**
   - **0 cookies** propias ni de terceros.
-  - Páginas legales adaptadas para España: `/aviso-legal`, `/privacidad` y `/cookies`. *(NIF y correo legal pendientes de completar por el titular antes del despliegue público en producción).*
+  - Páginas legales adaptadas para España: `/aviso-legal`, `/privacidad` y `/cookies`.
   - Selector de tema **claro / oscuro** (modo claro sin blanco puro, identidad corporativa en gradación de verdes).
   - Configuraciones de **CSP estricto** listas para **Coolify + Traefik + Cloudflare** en `deploy/`.
 
@@ -45,6 +45,7 @@ Muchas herramientas para revisar CVs exigen registro, cobran suscripciones eleva
 - **Lenguaje:** TypeScript (strict).
 - **Estilos:** SCSS modular con `@layer`, mixins y tokens (`src/styles/`). Sin Tailwind CSS.
 - **Gestor de paquetes:** `pnpm` con versiones exactas fijadas (`.npmrc` con `save-exact=true`).
+- **Linting y formato:** `oxlint` (`.oxlintrc.json`) y `oxfmt` (`.oxfmtrc.json`).
 - **Tests:** Vitest.
 - **Procesamiento local:** `pdfjs-dist` (build `legacy` + worker local), `mammoth`, `jspdf`, `docx`, `@huggingface/transformers`.
 
@@ -94,6 +95,7 @@ Muchas herramientas para revisar CVs exigen registro, cobran suscripciones eleva
 ## Instalación y uso local
 
 ### Requisitos
+
 - Node.js 22+ (recomendado Node 24 LTS)
 - `pnpm` (`corepack enable` o instalación oficial)
 
@@ -113,23 +115,28 @@ pnpm dev
 # 4. Ejecutar tests unitarios
 pnpm test
 
-# 5. Comprobar tipos y generar build estático en dist/
+# 5. Linter y comprobación de formato
+pnpm lint
+pnpm format:check   # o pnpm format para formatear automáticamente
+
+# 6. Comprobar tipos y generar build estático en dist/
 pnpm build
 
-# 6. Previsualizar el build de producción en local
+# 7. Previsualizar el build de producción en local
 pnpm preview
 ```
 
 ### Despliegue en VPS (Coolify + Traefik + Cloudflare)
+
 Consulta [deploy/README.md](./deploy/README.md) para las configuraciones de cabeceras de seguridad CSP, MIME type `.mjs` del worker de PDF.js y ajustes recomendados en Cloudflare.
 
 ---
 
 ## Roadmap resumido
 
-- **Fase 0 — Cimientos:** Astro + React + SCSS modular + marca centralizada + fuentes verificadas *(completada)*.
-- **Fase 1 — MVP Funcional:** PDF/texto local + motor determinista + `/informe` + exportación PDF/DOCX con enlaces + páginas legales + CSP estricto *(completada; pendiente completar NIF/email legal antes de producción)*.
-- **Fase 2 — Matching con ofertas:** lectura `.docx` + taxonomía ESCO + embeddings multilingües locales en Web Worker *(completada)*.
+- **Fase 0 — Cimientos:** Astro + React + SCSS modular + marca centralizada + fuentes verificadas _(completada)_.
+- **Fase 1 — MVP Funcional:** PDF/texto local + motor determinista + `/informe` + exportación PDF/DOCX con enlaces + páginas legales + CSP estricto _(completada)_.
+- **Fase 2 — Matching con ofertas:** lectura `.docx` + taxonomía ESCO + embeddings multilingües locales en Web Worker _(completada)_.
 - **Fase 3 — Reescritura local opcional:** LLM en navegador bajo demanda para dispositivos compatibles con WebGPU.
 - **Fase 4 — Idioma inglés (`/en/`), guías y donaciones:** expansión internacional y enlaces voluntarios de apoyo sin cookies.
 - **Fase 5 (aplazada / opcional):** evaluación de publicidad respetuosa con la privacidad solo si fuese necesario en el futuro.
@@ -140,15 +147,15 @@ Consulta [deploy/README.md](./deploy/README.md) para las configuraciones de cabe
 
 Las contribuciones son bienvenidas siempre que respeten la filosofía del proyecto (**gratuito siempre, privacidad 100% local, cero rastreo y fuentes verificables**):
 
-1. Abre un *issue* para proponer mejoras, reportar errores (nunca adjuntes CVs reales con datos personales) o sugerir nuevas fuentes oficiales.
-2. Haz un *fork* y crea una rama descriptiva (`feat/...`, `fix/...`, `docs/...`).
+1. Abre un _issue_ para proponer mejoras, reportar errores (nunca adjuntes CVs reales con datos personales) o sugerir nuevas fuentes oficiales.
+2. Haz un _fork_ y crea una rama descriptiva (`feat/...`, `fix/...`, `docs/...`).
 3. Mantén las convenciones del proyecto:
    - Usa siempre `pnpm` y fija versiones exactas (`pnpm add -E`) si necesitas una dependencia nueva.
    - Usa SCSS modular en `src/styles/` o junto al componente (sin Tailwind).
    - Separa textos e información de las vistas (`src/i18n/`, `src/data/`).
    - Toda nueva regla en `src/engine/rules/` debe citar al menos un `sourceId` válido de `src/data/sources.ts` e incluir tests en `src/engine/__tests__/`.
    - **Actualiza tanto `README.md` como `README.txt`** cuando tus cambios afecten a funcionalidades, instalación, despliegue o arquitectura.
-4. Ejecuta `pnpm test` y `pnpm build` antes de abrir el *Pull Request*.
+4. Ejecuta `pnpm test` y `pnpm build` antes de abrir el _Pull Request_.
 
 ---
 

@@ -39,7 +39,13 @@ function buildFileName(createdAt: string): string {
 
 function collectCitedSources(report: AuditReport) {
   const seen = new Set<string>();
-  const list: Array<{ id: string; shortLabel: string; organization: string; title: string; url: string }> = [];
+  const list: Array<{
+    id: string;
+    shortLabel: string;
+    organization: string;
+    title: string;
+    url: string;
+  }> = [];
   for (const finding of report.findings) {
     for (const id of finding.sourceIds) {
       if (seen.has(id)) continue;
@@ -67,9 +73,8 @@ function triggerBlobDownload(blob: Blob, fileName: string): void {
  * (compatible con LibreOffice, Microsoft Word y Google Docs) 100% en local.
  */
 export async function exportReportToDocx(report: AuditReport): Promise<void> {
-  const { Document, ExternalHyperlink, HeadingLevel, Packer, Paragraph, TextRun } = await import(
-    'docx'
-  );
+  const { Document, ExternalHyperlink, HeadingLevel, Packer, Paragraph, TextRun } =
+    await import('docx');
 
   const children: InstanceType<typeof Paragraph>[] = [
     new Paragraph({
@@ -190,9 +195,8 @@ export async function exportReportToDocx(report: AuditReport): Promise<void> {
       .filter((s): s is NonNullable<typeof s> => Boolean(s));
 
     if (findingSources.length > 0) {
-      const linkRuns: Array<InstanceType<typeof TextRun> | InstanceType<typeof ExternalHyperlink>> = [
-        new TextRun({ text: 'Fuentes oficiales: ', color: '4E535E', size: 18 }),
-      ];
+      const linkRuns: Array<InstanceType<typeof TextRun> | InstanceType<typeof ExternalHyperlink>> =
+        [new TextRun({ text: 'Fuentes oficiales: ', color: '4E535E', size: 18 })];
 
       findingSources.forEach((source, index) => {
         if (index > 0) {

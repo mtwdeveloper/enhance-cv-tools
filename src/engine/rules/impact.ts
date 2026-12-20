@@ -5,7 +5,10 @@ const QUANTIFIED_METRIC_RE =
   /(?:\b\d+(?:[.,]\d+)?\s*(?:%|€|\$)(?=$|[\s.,;:!?)])|\b\d+(?:[.,]\d+)?\s*(?:k|m|millones?|usuarios?|clientes?|proyectos?|personas?|equipos?|horas?|dias?|días?|semanas?|meses?|ventas?|leads?|tickets?|repos?|cursos?|alumnos?)\b|(?:€|\$)\s*\d+)/i;
 
 function startsWithActionVerb(bullet: string, dictionary: CvDictionary): boolean {
-  const firstWord = normalizeText(bullet).split(' ')[0]?.replace(/[^a-zñ]/g, '') ?? '';
+  const firstWord =
+    normalizeText(bullet)
+      .split(' ')[0]
+      ?.replace(/[^a-zñ]/g, '') ?? '';
   if (firstWord.length < 4) return false;
   return dictionary.actionVerbPrefixes.some((prefix) =>
     firstWord.startsWith(normalizeText(prefix))
@@ -70,14 +73,17 @@ export function runImpactRules(
       dimension: 'impact',
       severity: 'good',
       title: `Extensión equilibrada (${wordCount} palabras)`,
-      detail: 'El volumen de texto se mantiene dentro del rango habitual recomendado (1–2 páginas).',
+      detail:
+        'El volumen de texto se mantiene dentro del rango habitual recomendado (1–2 páginas).',
       recommendation: 'Asegúrate de reservar el tercio superior para tu información más relevante.',
       sourceIds: ['europass-cv', 'sepe-orientacion'],
     });
   }
 
   // 2. Verbos de acción al inicio de viñetas (Harvard OCS / COIE)
-  const actionVerbCount = bullets.filter((bullet) => startsWithActionVerb(bullet, dictionary)).length;
+  const actionVerbCount = bullets.filter((bullet) =>
+    startsWithActionVerb(bullet, dictionary)
+  ).length;
   if (bullets.length === 0) {
     penalty += 14;
     findings.push({
@@ -115,7 +121,8 @@ export function runImpactRules(
         severity: 'good',
         title: `Buen uso de verbos de acción (${actionVerbCount}/${bullets.length} viñetas)`,
         detail: 'La mayoría de tus viñetas arrancan describiendo acciones concretas.',
-        recommendation: 'Mantén consistencia en el tiempo verbal (pasado para puestos anteriores, presente para el actual).',
+        recommendation:
+          'Mantén consistencia en el tiempo verbal (pasado para puestos anteriores, presente para el actual).',
         sourceIds: ['harvard-ocs'],
       });
     }
@@ -149,7 +156,8 @@ export function runImpactRules(
       severity: 'recommended',
       pointsLost: 10,
       title: `Pocas viñetas con métricas (${quantifiedBulletCount} de ${bullets.length})`,
-      detail: 'Has incluido algunos datos medibles, pero todavía hay margen para cuantificar mejor tu trayectoria.',
+      detail:
+        'Has incluido algunos datos medibles, pero todavía hay margen para cuantificar mejor tu trayectoria.',
       recommendation:
         'Revisa tus puestos más recientes y añade alcance (n.º de personas, clientes, entregas) o mejoras porcentuales reales.',
       sourceIds: ['harvard-ocs', 'cipd-recruitment'],
@@ -161,7 +169,8 @@ export function runImpactRules(
       severity: 'good',
       title: 'Inclusión de resultados medibles',
       detail: `Se detectan ${quantifiedBulletCount > 0 ? `${quantifiedBulletCount} viñetas` : 'referencias'} con indicadores cuantificables.`,
-      recommendation: 'Asegúrate de que cada cifra sea veraz y que puedas explicarla con detalle en la entrevista.',
+      recommendation:
+        'Asegúrate de que cada cifra sea veraz y que puedas explicarla con detalle en la entrevista.',
       sourceIds: ['harvard-ocs', 'cipd-recruitment'],
     });
   }

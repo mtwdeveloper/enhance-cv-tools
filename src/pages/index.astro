@@ -21,8 +21,12 @@ const featuredSources = OFFICIAL_SOURCES.slice(0, 6);
       <p class="hero__lead">{t.home.heroLead}</p>
 
       <div class="hero__actions">
-        <a href="#analizar-cv" class="btn btn-primary">{t.home.heroCtaPrimary}</a>
-        <a href={SITE_CONFIG.routes.methodology} class="btn">{t.home.heroCtaSecondary}</a>
+        <a href="#analizar-cv" class="btn btn-primary">
+          {t.home.heroCtaPrimary}
+        </a>
+        <a href={SITE_CONFIG.routes.methodology} class="btn">
+          {t.home.heroCtaSecondary}
+        </a>
       </div>
 
       <p class="hero__privacy">{t.home.privacyPill}</p>
@@ -37,28 +41,26 @@ const featuredSources = OFFICIAL_SOURCES.slice(0, 6);
       </div>
 
       <div class="guidelines-grid">
-        {
-          coreGuidelines.map((item) => (
-            <article class="card guideline-card">
-              <h3>{item.title}</h3>
-              <p>{item.body}</p>
-              <div class="guideline-card__sources">
-                {item.sourceIds.map((id) => {
-                  const source = sourceMap.get(id);
-                  if (!source) return null;
-                  return (
-                    <a
-                      href={`${SITE_CONFIG.routes.methodology}#fuente-${source.id}`}
-                      class="badge guideline-card__source-link"
-                    >
-                      {source.shortLabel}
-                    </a>
-                  );
-                })}
-              </div>
-            </article>
-          ))
-        }
+        {coreGuidelines.map((item) => (
+          <article class="card guideline-card">
+            <h3>{item.title}</h3>
+            <p>{item.body}</p>
+            <div class="guideline-card__sources">
+              {item.sourceIds.map((id) => {
+                const source = sourceMap.get(id);
+                if (!source) return null;
+                return (
+                  <a
+                    href={`${SITE_CONFIG.routes.methodology}#fuente-${source.id}`}
+                    class="badge guideline-card__source-link"
+                  >
+                    {source.shortLabel}
+                  </a>
+                );
+              })}
+            </div>
+          </article>
+        ))}
       </div>
     </div>
   </section>
@@ -83,28 +85,28 @@ const featuredSources = OFFICIAL_SOURCES.slice(0, 6);
       </div>
 
       <div class="sources-preview">
-        {
-          featuredSources.map((source) => (
-            <article class="card source-chip">
-              <div class="source-chip__top">
-                <span class="badge">{source.scope}</span>
-                <a
-                  href={source.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="source-chip__title-link"
-                >
-                  {source.shortLabel}
-                </a>
-              </div>
-              <p>{source.summary}</p>
-            </article>
-          ))
-        }
+        {featuredSources.map((source) => (
+          <article class="card source-chip">
+            <div class="source-chip__top">
+              <span class="badge">{source.scope}</span>
+              <a
+                href={source.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="source-chip__title-link"
+              >
+                {source.shortLabel}
+              </a>
+            </div>
+            <p>{source.summary}</p>
+          </article>
+        ))}
       </div>
 
       <div class="section__footer">
-        <a href={SITE_CONFIG.routes.methodology} class="btn">{t.home.sourcesCta}</a>
+        <a href={SITE_CONFIG.routes.methodology} class="btn">
+          {t.home.sourcesCta}
+        </a>
       </div>
     </div>
   </section>
@@ -193,7 +195,9 @@ const featuredSources = OFFICIAL_SOURCES.slice(0, 6);
 
   .guideline-card__source-link {
     text-decoration: none;
-    transition: background-color var(--transition-fast), border-color var(--transition-fast),
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
       color var(--transition-fast);
 
     &:hover {

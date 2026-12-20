@@ -33,7 +33,13 @@ function buildFileName(extension: 'pdf' | 'docx', createdAt: string): string {
 
 function collectCitedSources(report: AuditReport) {
   const seen = new Set<string>();
-  const list: Array<{ id: string; shortLabel: string; organization: string; title: string; url: string }> = [];
+  const list: Array<{
+    id: string;
+    shortLabel: string;
+    organization: string;
+    title: string;
+    url: string;
+  }> = [];
   for (const finding of report.findings) {
     for (const id of finding.sourceIds) {
       if (seen.has(id)) continue;
@@ -73,7 +79,12 @@ export async function exportReportToPdf(report: AuditReport): Promise<void> {
   const writeWrapped = (
     text: string,
     fontSize: number,
-    options?: { bold?: boolean; color?: [number, number, number]; gapAfter?: number; xOffset?: number }
+    options?: {
+      bold?: boolean;
+      color?: [number, number, number];
+      gapAfter?: number;
+      xOffset?: number;
+    }
   ) => {
     const x = marginX + (options?.xOffset ?? 0);
     const maxWidth = contentWidth - (options?.xOffset ?? 0);

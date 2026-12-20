@@ -86,12 +86,13 @@ export default function CvUploader({ embedded = false, onReportCreated }: CvUplo
     const lowerName = file.name.toLowerCase();
     const isDocx =
       lowerName.endsWith('.docx') ||
-      file.type ===
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+      file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
     const maxBytes = isDocx ? MAX_DOCX_SIZE_BYTES : MAX_PDF_SIZE_BYTES;
 
     if (file.size > maxBytes) {
-      setErrorMessage('El archivo supera el límite de 10 MB. Prueba a comprimirlo o pegar el texto.');
+      setErrorMessage(
+        'El archivo supera el límite de 10 MB. Prueba a comprimirlo o pegar el texto.'
+      );
       return;
     }
 
@@ -150,7 +151,9 @@ export default function CvUploader({ embedded = false, onReportCreated }: CvUplo
 
     const trimmed = pastedText.trim();
     if (trimmed.length < MIN_TEXT_LENGTH) {
-      setErrorMessage('Pega al menos unas líneas de tu currículum (mínimo 40 caracteres) para poder evaluarlo.');
+      setErrorMessage(
+        'Pega al menos unas líneas de tu currículum (mínimo 40 caracteres) para poder evaluarlo.'
+      );
       return;
     }
 
@@ -163,7 +166,9 @@ export default function CvUploader({ embedded = false, onReportCreated }: CvUplo
       });
       await finalizeAnalysis(report);
     } catch {
-      setErrorMessage('No se pudo guardar el informe en tu navegador. Comprueba que IndexedDB no esté bloqueado.');
+      setErrorMessage(
+        'No se pudo guardar el informe en tu navegador. Comprueba que IndexedDB no esté bloqueado.'
+      );
     } finally {
       setIsProcessing(false);
     }
@@ -254,7 +259,14 @@ export default function CvUploader({ embedded = false, onReportCreated }: CvUplo
             disabled={isProcessing}
           />
           <span className="uploader__icon" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
               <path d="M12 16V4M12 4l-4 4M12 4l4 4" strokeLinecap="round" strokeLinejoin="round" />
               <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" strokeLinecap="round" />
             </svg>
@@ -282,9 +294,7 @@ export default function CvUploader({ embedded = false, onReportCreated }: CvUplo
             disabled={isProcessing}
           />
           <div className="uploader__actions">
-            <span className="uploader__char-count">
-              {pastedText.trim().length} caracteres
-            </span>
+            <span className="uploader__char-count">{pastedText.trim().length} caracteres</span>
             <button
               type="button"
               className="btn btn-primary"
@@ -315,7 +325,8 @@ export default function CvUploader({ embedded = false, onReportCreated }: CvUplo
               disabled={isProcessing}
             />
             <label htmlFor={jobInputId} className="uploader__label">
-              Pega la descripción de la oferta para medir compatibilidad ESCO (y opcionalmente con IA local)
+              Pega la descripción de la oferta para medir compatibilidad ESCO (y opcionalmente con
+              IA local)
             </label>
             <textarea
               id={jobInputId}
@@ -354,7 +365,10 @@ export default function CvUploader({ embedded = false, onReportCreated }: CvUplo
                 {completedReport.metrics.wordCount} palabras
               </p>
             </div>
-            <div className="uploader__score-pill" aria-label={`Puntuación global: ${completedReport.overallScore} sobre 100`}>
+            <div
+              className="uploader__score-pill"
+              aria-label={`Puntuación global: ${completedReport.overallScore} sobre 100`}
+            >
               <span className="uploader__score-value">{completedReport.overallScore}</span>
               <span className="uploader__score-max">/100</span>
             </div>
@@ -363,14 +377,17 @@ export default function CvUploader({ embedded = false, onReportCreated }: CvUplo
           <div className="uploader__counts">
             {completedReport.counts.critical > 0 && (
               <span className="uploader__count uploader__count--critical">
-                {completedReport.counts.critical} crítico{completedReport.counts.critical === 1 ? '' : 's'}
+                {completedReport.counts.critical} crítico
+                {completedReport.counts.critical === 1 ? '' : 's'}
               </span>
             )}
             <span className="uploader__count uploader__count--recommended">
-              {completedReport.counts.recommended} recomendado{completedReport.counts.recommended === 1 ? '' : 's'}
+              {completedReport.counts.recommended} recomendado
+              {completedReport.counts.recommended === 1 ? '' : 's'}
             </span>
             <span className="uploader__count uploader__count--good">
-              {completedReport.counts.good} punto{completedReport.counts.good === 1 ? '' : 's'} fuerte{completedReport.counts.good === 1 ? '' : 's'}
+              {completedReport.counts.good} punto{completedReport.counts.good === 1 ? '' : 's'}{' '}
+              fuerte{completedReport.counts.good === 1 ? '' : 's'}
             </span>
             {completedReport.jobMatches && completedReport.jobMatches.length > 0 && (
               <span className="uploader__count">

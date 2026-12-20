@@ -268,12 +268,10 @@ export default function ReportView() {
 
   async function handleRecalculateMatch(match: JobMatchResult): Promise<void> {
     if (!report) return;
-    const recomputed = matchJobWithEsco(
-      report.extractedText,
-      match.jobDescription,
-      report.locale,
-      { id: match.id, jobTitle: match.jobTitle }
-    );
+    const recomputed = matchJobWithEsco(report.extractedText, match.jobDescription, report.locale, {
+      id: match.id,
+      jobTitle: match.jobTitle,
+    });
     const nextMatches = getReportMatches(report).map((item) =>
       item.id === match.id ? recomputed : item
     );
@@ -303,10 +301,9 @@ export default function ReportView() {
     setAiMessage('Preparando modelo multilingüe local...');
 
     try {
-      const worker = new Worker(
-        new URL('../../engine/ai/embeddingWorker.ts', import.meta.url),
-        { type: 'module' }
-      );
+      const worker = new Worker(new URL('../../engine/ai/embeddingWorker.ts', import.meta.url), {
+        type: 'module',
+      });
       workerRef.current = worker;
 
       worker.onmessage = (
@@ -464,6 +461,17 @@ export default function ReportView() {
 
         {(showNewUploader || reports.length === 0) && (
           <div className="cv-library__uploader">
+            {reports.length > 0 && (
+              <button
+                type="button"
+                className="cv-library__uploader-close"
+                aria-label="Cerrar cuadro de nuevo análisis"
+                title="Cerrar"
+                onClick={() => setShowNewUploader(false)}
+              >
+                ×
+              </button>
+            )}
             <CvUploader embedded onReportCreated={handleReportCreated} />
           </div>
         )}
@@ -475,10 +483,7 @@ export default function ReportView() {
               const matchCount = getReportMatches(item).length;
               const itemTone = scoreTone(item.overallScore);
               return (
-                <li
-                  key={item.id}
-                  className={`cv-library__item${isSelected ? ' is-selected' : ''}`}
-                >
+                <li key={item.id} className={`cv-library__item${isSelected ? ' is-selected' : ''}`}>
                   <div className="cv-library__item-main">
                     {editingLabelId === item.id ? (
                       <form
@@ -518,26 +523,41 @@ export default function ReportView() {
                           {reportDisplayName(item)}
                         </button>
                         {isSelected && <span className="badge-accent">Activo</span>}
-                        <span className={`severity-pill${itemTone === 'ok' ? '' : itemTone === 'warn' ? ' is-recommended' : ' is-critical'}`}>
+                        <span
+                          className={`severity-pill${itemTone === 'ok' ? '' : itemTone === 'warn' ? ' is-recommended' : ' is-critical'}`}
+                        >
                           {item.overallScore}/100
                         </span>
                       </div>
                     )}
                     <p className="cv-library__item-meta">
                       {SOURCE_TYPE_LABEL[item.sourceType]} · {formatDateEs(item.createdAt)} ·{' '}
-                      {matchCount} oferta{matchCount === 1 ? '' : 's'} comparada{matchCount === 1 ? '' : 's'}
+                      {matchCount} oferta{matchCount === 1 ? '' : 's'} comparada
+                      {matchCount === 1 ? '' : 's'}
                     </p>
                   </div>
 
                   <div className="cv-library__item-actions">
                     {!isSelected && (
-                      <button
-                        type="button"
-                        className="btn btn-sm"
-                        onClick={() => selectReport(item.id)}
-                      >
-                        Ver
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          className="btn btn-sm"
+                          onClick={() => selectReport(item.id)}
+                        >
+                          Ver
+                        </button>
+                        <a
+                          href={`${SITE_CONFIG.routes.report}?id=${encodeURIComponent(item.id)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn btn-sm"
+                          aria-label={`Abrir ${reportDisplayName(item)} en una nueva pestaña`}
+                          title="Abrir en una nueva pestaña"
+                        >
+                          ↗
+                        </a>
+                      </>
                     )}
                     <button
                       type="button"
@@ -615,8 +635,8 @@ export default function ReportView() {
 
             <div className="report-summary__body">
               <p className="report-summary__meta">
-                <strong>{reportDisplayName(report)}</strong> · {SOURCE_TYPE_LABEL[report.sourceType]}{' '}
-                · {formatDateEs(report.createdAt)}
+                <strong>{reportDisplayName(report)}</strong> ·{' '}
+                {SOURCE_TYPE_LABEL[report.sourceType]} · {formatDateEs(report.createdAt)}
               </p>
               <div className="report-metrics">
                 <span className="badge">{report.metrics.wordCount} palabras</span>
@@ -860,8 +880,12 @@ export default function ReportView() {
                       <div className="job-match-scores">
                         <div className="dimension-card">
                           <div className="dimension-card__top">
-                            <span className="dimension-card__title">Coincidencia ESCO (skills)</span>
-                            <span className={`dimension-card__score is-${scoreTone(match.escoScore)}`}>
+                            <span className="dimension-card__title">
+                              Coincidencia ESCO (skills)
+                            </span>
+                            <span
+                              className={`dimension-card__score is-${scoreTone(match.escoScore)}`}
+                            >
                               {match.escoScore}%
                             </span>
                           </div>

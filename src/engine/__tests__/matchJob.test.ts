@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  calibrateSemanticScore,
-  cosineSimilarity,
-  matchJobWithEsco,
-} from '../matching/matchJob';
+import { calibrateSemanticScore, cosineSimilarity, matchJobWithEsco } from '../matching/matchJob';
 
 describe('matchJob (Fase 2 — ESCO y similitud semántica)', () => {
   it('detecta coincidencias y competencias ausentes de la oferta según ESCO', () => {

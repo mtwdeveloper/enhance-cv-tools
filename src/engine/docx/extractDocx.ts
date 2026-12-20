@@ -36,8 +36,7 @@ export async function extractDocxDocument(
   const safeName = sanitizeFileName(file.name);
   const lowerName = safeName.toLowerCase();
   const validMime =
-    file.type ===
-    'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
   if (!lowerName.endsWith('.docx') && !validMime) {
     throw new DocxExtractionError(

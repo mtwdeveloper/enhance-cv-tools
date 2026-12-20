@@ -2,7 +2,8 @@ import type { CvDictionary, CvDocument, RuleFinding } from '../types';
 import { maskEmail, normalizeText, splitNonEmptyLines } from './helpers';
 
 const EMAIL_RE = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
-const PHONE_RE = /(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{2,4}\)?[\s.-]?)?\d{3}[\s.-]?\d{2,3}[\s.-]?\d{2,4}/g;
+const PHONE_RE =
+  /(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{2,4}\)?[\s.-]?)?\d{3}[\s.-]?\d{2,3}[\s.-]?\d{2,4}/g;
 const LINKEDIN_OR_PORTFOLIO_RE =
   /(?:linkedin\.com\/in\/|github\.com\/|gitlab\.com\/|behance\.net\/|dribbble\.com\/|portfolio|portafolio)/i;
 const DATE_RANGE_RE = /\b(19\d{2}|20\d{2})\s*(?:[-–—]|a|al|hasta)\s*(19\d{2}|20\d{2})\b/g;
@@ -10,7 +11,9 @@ const DATE_RANGE_RE = /\b(19\d{2}|20\d{2})\s*(?:[-–—]|a|al|hasta)\s*(19\d{2}
 function detectSection(lines: string[], candidates: readonly string[]): boolean {
   const normalizedCandidates = candidates.map((c) => normalizeText(c));
   return lines.some((line) => {
-    const clean = normalizeText(line).replace(/[:\-–—•|]+$/g, '').trim();
+    const clean = normalizeText(line)
+      .replace(/[:\-–—•|]+$/g, '')
+      .trim();
     if (clean.length === 0 || clean.length > 48) return false;
     return normalizedCandidates.some(
       (candidate) => clean === candidate || clean.startsWith(`${candidate} `)
@@ -177,8 +180,10 @@ export function runStructureRules(
       severity: 'recommended',
       pointsLost: 12,
       title: 'No se detecta teléfono de contacto',
-      detail: 'Muchas empresas en España contactan inicialmente por teléfono para concertar entrevistas.',
-      recommendation: 'Añade tu número de teléfono en la cabecera (con prefijo +34 si aplicas fuera de España).',
+      detail:
+        'Muchas empresas en España contactan inicialmente por teléfono para concertar entrevistas.',
+      recommendation:
+        'Añade tu número de teléfono en la cabecera (con prefijo +34 si aplicas fuera de España).',
       sourceIds: ['europass-cv', 'eures-living-working'],
     });
   }

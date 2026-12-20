@@ -2,11 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE_CONFIG } from '../config/site';
 import { getTranslations } from '../i18n';
-import {
-  OFFICIAL_SOURCES,
-  SOURCE_CATEGORY_LABELS_ES,
-  type SourceCategory,
-} from '../data/sources';
+import { OFFICIAL_SOURCES, SOURCE_CATEGORY_LABELS_ES, type SourceCategory } from '../data/sources';
 
 const t = getTranslations(SITE_CONFIG.defaultLocale);
 
@@ -30,36 +26,34 @@ const categories = Object.keys(SOURCE_CATEGORY_LABELS_ES) as SourceCategory[];
       <h2 class="section-title">{t.methodology.sourcesSectionTitle}</h2>
 
       <div class="source-groups">
-        {
-          categories.map((category) => {
-            const items = OFFICIAL_SOURCES.filter((s) => s.category === category);
-            return (
-              <section class="source-group">
-                <h3>{SOURCE_CATEGORY_LABELS_ES[category]}</h3>
-                <div class="source-list">
-                  {items.map((source) => (
-                    <article id={`fuente-${source.id}`} class="card source-item">
-                      <div class="source-item__meta">
-                        <span class="badge">{source.scope}</span>
-                        <span class="source-item__org">{source.organization}</span>
-                      </div>
-                      <h4>{source.title}</h4>
-                      <p>{source.summary}</p>
-                      <a
-                        href={source.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="source-item__link"
-                      >
-                        Consultar fuente oficial
-                      </a>
-                    </article>
-                  ))}
-                </div>
-              </section>
-            );
-          })
-        }
+        {categories.map((category) => {
+          const items = OFFICIAL_SOURCES.filter((s) => s.category === category);
+          return (
+            <section class="source-group">
+              <h3>{SOURCE_CATEGORY_LABELS_ES[category]}</h3>
+              <div class="source-list">
+                {items.map((source) => (
+                  <article id={`fuente-${source.id}`} class="card source-item">
+                    <div class="source-item__meta">
+                      <span class="badge">{source.scope}</span>
+                      <span class="source-item__org">{source.organization}</span>
+                    </div>
+                    <h4>{source.title}</h4>
+                    <p>{source.summary}</p>
+                    <a
+                      href={source.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="source-item__link"
+                    >
+                      Consultar fuente oficial
+                    </a>
+                  </article>
+                ))}
+              </div>
+            </section>
+          );
+        })}
       </div>
 
       <section id="responsable" class="responsible-section" aria-labelledby="responsable-heading">
@@ -93,11 +87,9 @@ const categories = Object.keys(SOURCE_CATEGORY_LABELS_ES) as SourceCategory[];
 
           <article class="card responsible-card">
             <h3>{t.methodology.responsible.whyHeading}</h3>
-            {
-              t.methodology.responsible.whyParagraphs.map((paragraph) => (
-                <p>{paragraph}</p>
-              ))
-            }
+            {t.methodology.responsible.whyParagraphs.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
           </article>
         </div>
       </section>
@@ -163,7 +155,9 @@ const categories = Object.keys(SOURCE_CATEGORY_LABELS_ES) as SourceCategory[];
     flex-direction: column;
     gap: var(--space-2);
     scroll-margin-block-start: 5rem;
-    transition: border-color var(--transition-base), background-color var(--transition-base);
+    transition:
+      border-color var(--transition-base),
+      background-color var(--transition-base);
 
     &:target {
       border-color: var(--color-accent-border);
@@ -233,7 +227,9 @@ const categories = Object.keys(SOURCE_CATEGORY_LABELS_ES) as SourceCategory[];
     color: var(--color-accent);
     border-color: var(--color-accent-border);
     background-color: var(--color-accent-soft);
-    transition: background-color var(--transition-fast), border-color var(--transition-fast);
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast);
 
     &:hover {
       background-color: var(--color-accent-soft-hover);

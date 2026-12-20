@@ -19,10 +19,7 @@ export class PdfExtractionError extends Error {
     | 'PASSWORD_PROTECTED'
     | 'READ_ERROR';
 
-  constructor(
-    code: PdfExtractionError['code'],
-    message: string
-  ) {
+  constructor(code: PdfExtractionError['code'], message: string) {
     super(message);
     this.name = 'PdfExtractionError';
     this.code = code;
@@ -34,6 +31,7 @@ export class PdfExtractionError extends Error {
  */
 export function sanitizeFileName(rawName: string): string {
   const base = rawName.split(/[\\/]/).pop() ?? 'curriculum.pdf';
+  // oxlint-disable-next-line no-control-regex
   const cleaned = base.replace(/[\u0000-\u001f<>:"|?*]/g, '').trim();
   return cleaned.length > 0 ? cleaned.slice(0, 120) : 'curriculum.pdf';
 }
@@ -89,7 +87,11 @@ function groupItemsIntoLines(items: PositionedItem[]): string[] {
         if (i > 0) {
           const prev = line[i - 1];
           const gap = current.x - (prev.x + prev.width);
-          if (gap > Math.max(prev.height, 6) * 0.22 && !text.endsWith(' ') && !current.str.startsWith(' ')) {
+          if (
+            gap > Math.max(prev.height, 6) * 0.22 &&
+            !text.endsWith(' ') &&
+            !current.str.startsWith(' ')
+          ) {
             text += ' ';
           }
         }
@@ -105,7 +107,10 @@ function groupItemsIntoLines(items: PositionedItem[]): string[] {
  * busca una franja vertical vacía (gutter) en la zona central de la página
  * con suficiente texto a ambos lados para leer cada columna por separado.
  */
-function extractPageLines(items: PositionedItem[], pageWidth: number): {
+function extractPageLines(
+  items: PositionedItem[],
+  pageWidth: number
+): {
   lines: string[];
   multiColumn: boolean;
 } {
@@ -188,18 +193,12 @@ function extractPageLines(items: PositionedItem[], pageWidth: number): {
  * Extrae el texto de un PDF 100% en memoria en el navegador usando PDF.js local.
  * No envía ningún byte a la red ni registra el contenido en consola.
  */
-export async function extractPdfDocument(
-  file: File,
-  locale: SupportedLocale
-): Promise<CvDocument> {
+export async function extractPdfDocument(file: File, locale: SupportedLocale): Promise<CvDocument> {
   const safeName = sanitizeFileName(file.name);
   const lowerName = safeName.toLowerCase();
 
   if (!lowerName.endsWith('.pdf') && file.type !== 'application/pdf') {
-    throw new PdfExtractionError(
-      'INVALID_TYPE',
-      'Solo se admiten archivos en formato PDF (.pdf).'
-    );
+    throw new PdfExtractionError('INVALID_TYPE', 'Solo se admiten archivos en formato PDF (.pdf).');
   }
 
   if (file.size === 0 || file.size > MAX_PDF_SIZE_BYTES) {
@@ -289,7 +288,12 @@ export async function extractPdfDocument(
       locale,
     };
   } catch (error) {
-    if (error && typeof error === 'object' && 'name' in error && error.name === 'PasswordException') {
+    if (
+      error &&
+      typeof error === 'object' &&
+      'name' in error &&
+      error.name === 'PasswordException'
+    ) {
       throw new PdfExtractionError(
         'PASSWORD_PROTECTED',
         'El PDF está protegido con contraseña. Desbloquéalo antes de analizarlo o pega el texto.'

@@ -6,8 +6,6 @@ const dictionaries: Record<SupportedLocale, CvDictionary> = {
   es: esCvDictionary,
 };
 
-export function getCvDictionary(
-  locale: SupportedLocale = SITE_CONFIG.defaultLocale
-): CvDictionary {
+export function getCvDictionary(locale: SupportedLocale = SITE_CONFIG.defaultLocale): CvDictionary {
   return dictionaries[locale] ?? dictionaries[SITE_CONFIG.defaultLocale];
 }

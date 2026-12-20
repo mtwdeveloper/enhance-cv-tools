@@ -6,9 +6,7 @@ const legalByLocale: Record<SupportedLocale, LegalContent> = {
   es: legalContentEs,
 };
 
-export function getLegalContent(
-  locale: SupportedLocale = SITE_CONFIG.defaultLocale
-): LegalContent {
+export function getLegalContent(locale: SupportedLocale = SITE_CONFIG.defaultLocale): LegalContent {
   return legalByLocale[locale] ?? legalByLocale[SITE_CONFIG.defaultLocale];
 }
 

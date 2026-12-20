@@ -1,9 +1,4 @@
-export type SourceCategory =
-  | 'eu'
-  | 'spain-public'
-  | 'unions'
-  | 'academic'
-  | 'hr-associations';
+export type SourceCategory = 'eu' | 'spain-public' | 'unions' | 'academic' | 'hr-associations';
 
 export interface OfficialSource {
   id: string;

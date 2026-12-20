@@ -1,7 +1,7 @@
 import type { CvDocument, RuleFinding } from '../types';
 import { splitNonEmptyLines } from './helpers';
 
-const UNUSUAL_SYMBOLS_RE = /[★☆✓✔✕✖✗✘◆◇▶►●■□▪▫➤➜→←↑↓♦♠♣♥♡✨🚀🔥💡🎯📌⭐]+/g;
+const UNUSUAL_SYMBOLS_RE = /[★☆✓✔✕✖✗✘◆◇▶►●■□▪▫➤➜→←↑↓♦♠♣♥♡✨🚀🔥💡🎯📌⭐]+/gu;
 const BROKEN_URL_RE = /\b(?:https?:\/\/[^\s]*\s+[^\s]+|www\.[a-z0-9-]+\s*\.\s*[a-z]{2,})/gi;
 
 export function runAtsRules(doc: CvDocument): { score: number; findings: RuleFinding[] } {
@@ -56,8 +56,7 @@ export function runAtsRules(doc: CvDocument): { score: number; findings: RuleFin
       title: `Se detectan ${longLines.length} bloques de texto muy largos`,
       detail:
         'Los párrafos extensos dificultan la lectura rápida de quien recluta y oscurecen tus logros principales.',
-      recommendation:
-        'Divide los bloques largos en frases de 1–2 líneas o en viñetas concisas.',
+      recommendation: 'Divide los bloques largos en frases de 1–2 líneas o en viñetas concisas.',
       sourceIds: ['europass-cv', 'harvard-ocs'],
     });
   }
@@ -104,7 +103,8 @@ export function runAtsRules(doc: CvDocument): { score: number; findings: RuleFin
       title: 'Buena legibilidad técnica para ATS',
       detail:
         'El texto se extrae de forma limpia, sin exceso de símbolos decorativos ni bloques excesivamente densos.',
-      recommendation: 'Mantén una estructura simple y comprueba el resultado al exportar futuras versiones.',
+      recommendation:
+        'Mantén una estructura simple y comprueba el resultado al exportar futuras versiones.',
       sourceIds: ['europass-cv', 'cipd-recruitment'],
     });
   }

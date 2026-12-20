@@ -27,11 +27,10 @@ function getExtractor(): Promise<FeatureExtractionPipeline> {
       dtype: 'q8',
       progress_callback: (info) => {
         if (!info || typeof info !== 'object') return;
-        const status = 'status' in info && typeof info.status === 'string' ? info.status : 'loading';
+        const status =
+          'status' in info && typeof info.status === 'string' ? info.status : 'loading';
         const progress =
-          'progress' in info && typeof info.progress === 'number'
-            ? Math.round(info.progress)
-            : 0;
+          'progress' in info && typeof info.progress === 'number' ? Math.round(info.progress) : 0;
         const file = 'file' in info && typeof info.file === 'string' ? info.file : undefined;
         const payload: WorkerProgressMessage = { type: 'progress', status, progress, file };
         self.postMessage(payload);

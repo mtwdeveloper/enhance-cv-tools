@@ -64,8 +64,7 @@ procesa todo directamente en tu navegador:
 - Privacidad y legalidad:
   * 0 cookies propias ni de terceros.
   * Paginas legales adaptadas para Espana: /aviso-legal, /privacidad y
-    /cookies (NIF y correo legal pendientes de completar por el titular
-    antes del despliegue publico).
+    /cookies.
   * Selector claro/oscuro (sin blanco puro en modo claro; identidad en
     gradacion de verdes corporativos).
   * Configuraciones CSP estrictas en deploy/ para Coolify + Traefik +
@@ -79,6 +78,7 @@ STACK TECNICO
 - TypeScript (strict)
 - SCSS modular con @layer, mixins y tokens (sin Tailwind CSS)
 - pnpm con versiones exactas fijadas (.npmrc con save-exact=true)
+- oxlint (.oxlintrc.json) y oxfmt (.oxfmtrc.json) para linting y formato
 - Vitest para tests unitarios
 - pdfjs-dist (legacy + worker local), mammoth, jspdf, docx,
   @huggingface/transformers
@@ -126,10 +126,14 @@ Comandos:
 4. Ejecutar tests unitarios:
    pnpm test
 
-5. Comprobar tipos y compilar build estatico en dist/:
+5. Linter y formato:
+   pnpm lint
+   pnpm format:check   (o pnpm format para aplicar formato)
+
+6. Comprobar tipos y compilar build estatico en dist/:
    pnpm build
 
-6. Previsualizar el build de produccion:
+7. Previsualizar el build de produccion:
    pnpm preview
 
 Despliegue en VPS (Coolify + Traefik + Cloudflare):
@@ -142,7 +146,6 @@ ROADMAP RESUMIDO
 - Fase 0 (completada): Cimientos Astro + React + SCSS + fuentes oficiales.
 - Fase 1 (completada): MVP funcional, PDF/texto local, reglas deterministas,
   /informe, exportacion PDF/DOCX con enlaces, paginas legales y CSP.
-  (Pendiente completar NIF y correo legal antes de publicar en produccion).
 - Fase 2 (completada): Lectura DOCX, matching con ofertas via taxonomia
   ESCO y embeddings multilingues locales en Web Worker.
 - Fase 3 (pendiente): Reescritura local opcional con LLM en navegador para

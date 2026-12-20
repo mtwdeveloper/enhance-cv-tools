@@ -4,7 +4,7 @@ import { maskIdDocument, normalizeText } from './helpers';
 const DNI_RE = /\b\d{8}[-\s]?[A-HJ-NP-TV-Z]\b/gi;
 const NIE_RE = /\b[XYZ][-\s]?\d{7}[-\s]?[A-HJ-NP-TV-Z]\b/gi;
 const BIRTH_DATE_VALUE_RE =
-  /(?:fecha\s+de\s+nacimiento|f\.?\s*nac(?:imiento)?|nacido\s+el|nacida\s+el)\s*:?\s*\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}/i;
+  /(?:fecha\s+de\s+nacimiento|f\.?\s*nac(?:imiento)?|nacido\s+el|nacida\s+el)\s*:?\s*\d{1,2}[/\-.]\d{1,2}[/\-.]\d{2,4}/i;
 const AGE_VALUE_RE = /\b(?:\d{2}\s*años|edad\s*:?\s*\d{2})\b/i;
 
 export function runPrivacyRules(

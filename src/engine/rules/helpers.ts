@@ -22,7 +22,7 @@ export function countWords(text: string): number {
   return tokens ? tokens.length : 0;
 }
 
-const BULLET_PREFIX_RE = /^(?:[•●▪◦‣–—\-\*]|(?:\d{1,2}[.)]))\s+(.*)$/;
+const BULLET_PREFIX_RE = /^(?:[•●▪◦‣–—\-*]|(?:\d{1,2}[.)]))\s+(.*)$/;
 
 export function extractBulletLines(lines: string[]): string[] {
   const bullets: string[] = [];

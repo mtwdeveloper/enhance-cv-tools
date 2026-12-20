@@ -3,8 +3,6 @@ import type { LegalContent } from './types';
 
 /**
  * Textos legales adaptados de mtwdev.com para el funcionamiento 100% local de DoctorCV.
- * Nota de seguridad: el NIF y el correo electrónico legal no se incluyen en el repo público
- * hasta que decidas exactamente cuáles publicar antes del despliegue en producción.
  */
 export const legalContentEs: LegalContent = {
   lastUpdated: 'Última actualización: diciembre de 2026',
@@ -23,9 +21,9 @@ export const legalContentEs: LegalContent = {
         bullets: [
           `Titular: ${SITE_CONFIG.author.fullName}`,
           `Nombre comercial: ${SITE_CONFIG.author.handle}`,
-          'NIF/DNI: Pendiente de completar antes de la publicación en producción',
+          'NIF/DNI: 41452455S',
           'Domicilio: Ibiza, Islas Baleares, España',
-          'Email de contacto legal: Pendiente de confirmar antes de la publicación en producción',
+          'Email de contacto legal: marco@mtwdev.com',
           'Actividad: Desarrollo web y mantenimiento independiente de esta herramienta gratuita.',
         ],
       },
@@ -86,8 +84,8 @@ export const legalContentEs: LegalContent = {
         ],
         bullets: [
           `Responsable: ${SITE_CONFIG.author.fullName} (${SITE_CONFIG.author.handle})`,
-          'NIF/DNI: Pendiente de completar antes de la publicación en producción',
-          'Email de contacto / ejercicio de derechos: Pendiente de confirmar antes de la publicación en producción',
+          'NIF/DNI: 41452455S',
+          'Email de contacto / ejercicio de derechos: marco@mtwdev.com',
         ],
       },
       {
@@ -103,7 +101,7 @@ export const legalContentEs: LegalContent = {
         heading: '3. Otros datos recopilados y finalidad',
         paragraphs: [
           'Este sitio no dispone de formularios de registro, cuentas de usuario, analítica invasiva ni publicidad con rastreo.',
-          'Únicamente se tratarían datos personales si decides escribir voluntariamente a la dirección de correo de contacto legal cuando esté publicada, con la sola finalidad de atender y responder tu consulta (base jurídica: consentimiento del interesado, art. 6.1.a RGPD).',
+          'Únicamente se tratarían datos personales si decides escribir voluntariamente a marco@mtwdev.com, con la sola finalidad de atender y responder tu consulta (base jurídica: consentimiento del interesado, art. 6.1.a RGPD).',
         ],
       },
       {
@@ -118,7 +116,7 @@ export const legalContentEs: LegalContent = {
         id: 'derechos',
         heading: '5. Derechos del usuario',
         paragraphs: [
-          'Puedes ejercer los derechos de acceso, rectificación, supresión, limitación del tratamiento, oposición y portabilidad cuando proceda escribiendo al correo legal indicado una vez publicado en producción.',
+          'Puedes ejercer los derechos de acceso, rectificación, supresión, limitación del tratamiento, oposición y portabilidad cuando proceda escribiendo a marco@mtwdev.com.',
           'Asimismo, tienes derecho a presentar una reclamación ante la Agencia Española de Protección de Datos (www.aepd.es) si consideras vulnerados tus derechos.',
         ],
       },
@@ -142,15 +140,18 @@ export const legalContentEs: LegalContent = {
       {
         key: 'doctorcv-last-report-id',
         technology: 'localStorage',
-        purpose: 'Recordar el identificador local aleatorio del último informe generado en tu equipo.',
+        purpose:
+          'Recordar el identificador local aleatorio del último informe generado en tu equipo.',
         duration: 'Hasta que borres el informe o los datos del navegador.',
         personalData: 'Ninguno (solo un identificador aleatorio sin información personal).',
       },
       {
         key: 'doctorcv-local (store: reports)',
         technology: 'IndexedDB',
-        purpose: 'Guardar tus análisis de CVs y comparaciones de ofertas en «Mis CVs» sin pasar por ningún servidor.',
-        duration: 'Persistente en tu navegador hasta que los borres manualmente o limpies los datos del sitio.',
+        purpose:
+          'Guardar tus análisis de CVs y comparaciones de ofertas en «Mis CVs» sin pasar por ningún servidor.',
+        duration:
+          'Persistente en tu navegador hasta que los borres manualmente o limpies los datos del sitio.',
         personalData: 'Se guarda exclusivamente en tu dispositivo; nunca se envía a la red.',
       },
     ],

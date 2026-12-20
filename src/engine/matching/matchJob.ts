@@ -51,8 +51,7 @@ export function matchJobWithEsco(
   }
 
   const totalInJob = escoMatched.length + escoMissing.length;
-  const escoScore =
-    totalInJob === 0 ? 0 : Math.round((escoMatched.length / totalInJob) * 100);
+  const escoScore = totalInJob === 0 ? 0 : Math.round((escoMatched.length / totalInJob) * 100);
 
   const cleanTitle = options?.jobTitle?.trim();
 

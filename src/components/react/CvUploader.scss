@@ -27,7 +27,9 @@
   font-weight: 550;
   border-radius: calc(var(--radius-sm) - 2px);
   cursor: pointer;
-  transition: background-color var(--transition-fast), color var(--transition-fast),
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
     border-color var(--transition-fast);
 
   &:hover:not(.is-active) {
@@ -54,7 +56,9 @@
   background-color: var(--surface-subtle);
   text-align: center;
   cursor: pointer;
-  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
 
   &:hover,
   &.is-dragging {

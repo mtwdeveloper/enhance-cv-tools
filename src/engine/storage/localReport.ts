@@ -100,7 +100,8 @@ export async function listLocalReports(): Promise<AuditReport[]> {
       const store = tx.objectStore(STORE_NAME);
       const req = store.getAll();
       req.onsuccess = () => resolve((req.result as StoredRecord[]) ?? []);
-      req.onerror = () => reject(req.error ?? new Error('No se pudieron listar los informes locales.'));
+      req.onerror = () =>
+        reject(req.error ?? new Error('No se pudieron listar los informes locales.'));
     });
 
     return records

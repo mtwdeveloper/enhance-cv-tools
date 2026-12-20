@@ -8,7 +8,7 @@
     try {
       var value = localStorage.getItem(STORAGE_KEY);
       return value === 'light' || value === 'dark' ? value : null;
-    } catch (e) {
+    } catch {
       return null;
     }
   }
@@ -40,7 +40,7 @@
           localStorage.setItem(STORAGE_KEY, targetScheme);
           applyScheme(targetScheme);
         }
-      } catch (e) {
+      } catch {
         applyScheme(targetScheme);
       }
     });
