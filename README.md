@@ -41,7 +41,7 @@ Muchas herramientas para revisar CVs exigen registro, cobran suscripciones eleva
 
 ## Stack técnico
 
-- **Framework:** [Astro](https://astro.build/) 5 (SSG) + islas interactivas de **React** 19 (`client:only="react"`).
+- **Framework:** [Astro](https://astro.build/) 7 (SSG) + islas interactivas de **React** 19 (`client:only="react"`).
 - **Lenguaje:** TypeScript (strict).
 - **Estilos:** SCSS modular con `@layer`, mixins y tokens (`src/styles/`). Sin Tailwind CSS.
 - **Gestor de paquetes:** `pnpm` con versiones exactas fijadas (`.npmrc` con `save-exact=true`).
