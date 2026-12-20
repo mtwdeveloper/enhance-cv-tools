@@ -230,6 +230,56 @@ export async function exportReportToPdf(report: AuditReport): Promise<void> {
     }
   }
 
+  // Compatibilidad con ofertas de empleo comparadas
+  const matches =
+    report.jobMatches && report.jobMatches.length > 0
+      ? report.jobMatches
+      : report.jobMatch
+        ? [report.jobMatch]
+        : [];
+
+  if (matches.length > 0) {
+    ensureSpace(24);
+    writeWrapped('Compatibilidad con ofertas de empleo', 12, { bold: true, gapAfter: 3 });
+    matches.forEach((match, index) => {
+      ensureSpace(20);
+      const heading = match.jobTitle || `Oferta #${matches.length - index}`;
+      writeWrapped(heading, 10.5, { bold: true, color: [24, 26, 31], gapAfter: 1 });
+      writeWrapped(
+        `Coincidencia ESCO: ${match.escoScore}% (${match.escoMatched.length} de ${
+          match.escoMatched.length + match.escoMissing.length
+        } competencias detectadas)`,
+        9.5,
+        { bold: true, color: [21, 109, 57], gapAfter: 1 }
+      );
+      if (match.semanticScore !== undefined) {
+        const cosinePart =
+          match.semanticRawCosine !== undefined
+            ? `, coseno ${match.semanticRawCosine.toFixed(2)}`
+            : '';
+        writeWrapped(
+          `Afinidad temática (IA local): ${match.semanticScore}% (${match.semanticModel ?? 'modelo local'}${cosinePart})`,
+          9.5,
+          { color: [24, 26, 31], gapAfter: 1 }
+        );
+      }
+      if (match.escoMatched.length > 0) {
+        writeWrapped(`Coincidencias: ${match.escoMatched.join(', ')}`, 9, {
+          color: [24, 26, 31],
+          gapAfter: 1,
+        });
+      }
+      if (match.escoMissing.length > 0) {
+        writeWrapped(`Ausentes en tu CV: ${match.escoMissing.join(', ')}`, 9, {
+          color: [154, 91, 8],
+          gapAfter: 3,
+        });
+      } else {
+        cursorY += 2;
+      }
+    });
+  }
+
   // Anexo con todas las fuentes citadas y sus URLs completas
   const citedSources = collectCitedSources(report);
   if (citedSources.length > 0) {

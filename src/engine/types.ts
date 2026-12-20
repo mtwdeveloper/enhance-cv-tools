@@ -4,7 +4,24 @@ export type RuleSeverity = 'critical' | 'recommended' | 'good';
 
 export type AuditDimension = 'privacy' | 'structure' | 'impact' | 'ats';
 
-export type InputSourceType = 'pdf' | 'text';
+export type InputSourceType = 'pdf' | 'docx' | 'text';
+
+export interface JobMatchResult {
+  id: string;
+  jobTitle?: string;
+  jobDescription: string;
+  escoMatched: readonly string[];
+  escoMissing: readonly string[];
+  /** Coincidencia determinista sobre competencias ESCO (0-100) */
+  escoScore: number;
+  /** Afinidad temática calculada en local con embeddings multilingües (0-100) */
+  semanticScore?: number;
+  /** Coseno bruto del modelo (-1 a 1) */
+  semanticRawCosine?: number;
+  /** Nombre del modelo local usado */
+  semanticModel?: string;
+  computedAt: string;
+}
 
 export interface CvDocument {
   /** Texto plano normalizado listo para analizar */
@@ -60,6 +77,8 @@ export interface AuditMetrics {
 
 export interface AuditReport {
   id: string;
+  /** Nombre editable por el usuario para identificar distintas versiones de su CV */
+  label?: string;
   createdAt: string;
   locale: SupportedLocale;
   sourceType: InputSourceType;
@@ -75,6 +94,10 @@ export interface AuditReport {
   metrics: AuditMetrics;
   /** Texto plano exacto extraído para "Así ve tu CV un sistema ATS" */
   extractedText: string;
+  /** Comparaciones de ofertas guardadas para este CV */
+  jobMatches?: readonly JobMatchResult[];
+  /** @deprecated Compatibilidad con informes guardados antes de múltiples ofertas */
+  jobMatch?: JobMatchResult;
 }
 
 export interface CvDictionary {

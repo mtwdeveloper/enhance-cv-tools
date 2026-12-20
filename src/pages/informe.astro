@@ -14,8 +14,9 @@ const t = getTranslations(SITE_CONFIG.defaultLocale);
   <section class="report-shell">
     <div class="container">
       <header class="report-shell__header">
-        <span class="badge-accent">Informe local sin distracciones</span>
+        <span class="badge-accent">Almacenamiento 100% local · Sin caducidad</span>
         <h1>{t.report.heading}</h1>
+        <p class="report-shell__intro">{t.report.intro}</p>
       </header>
 
       <ReportView client:only="react" />
@@ -34,5 +35,10 @@ const t = getTranslations(SITE_CONFIG.defaultLocale);
     align-items: flex-start;
     gap: var(--space-3);
     margin-block-end: var(--space-8);
+  }
+
+  .report-shell__intro {
+    max-width: 64ch;
+    font-size: var(--text-sm);
   }
 </style>

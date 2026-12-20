@@ -20,6 +20,7 @@ export const es: TranslationDictionary = {
     skipToContent: 'Saltar al contenido principal',
     home: 'Inicio',
     analyze: 'Analizar CV',
+    myCvs: 'Mis CVs',
     methodology: 'Metodología y fuentes',
     privacy: 'Privacidad',
     legalNotice: 'Aviso legal',
@@ -38,10 +39,10 @@ export const es: TranslationDictionary = {
     guidelinesHeading: 'Directrices esenciales para un currículum eficaz',
     guidelinesIntro:
       'Antes de analizar tu documento, estas son las cuatro bases que coinciden en los manuales oficiales europeos, la normativa de protección de datos y la evidencia en selección de personal.',
-    uploadBadge: 'Procesamiento 100% local · PDF o texto',
+    uploadBadge: 'Procesamiento 100% local · PDF, DOCX o texto',
     uploadHeading: 'Analiza tu currículum en tu propio navegador',
     uploadIntro:
-      'Sube tu PDF o pega el texto de tu CV. Al terminar el análisis local podrás abrir el informe completo en una pestaña dedicada sin distracciones y descargarlo en PDF o formato editable.',
+      'Sube tu PDF o DOCX (o pega el texto de tu CV) y guarda varias versiones en tu propio navegador (por ejemplo: Desarrollo, Diseño editorial o Posproducción). Desde la sección «Mis CVs» podrás alternar entre ellas, comparar cada una con todas las ofertas que quieras y descargar cada informe en PDF o DOCX.',
     uploadRegionLabel: 'Zona de carga del currículum',
     uploadPlaceholderNote:
       'El módulo interactivo de carga de PDF y análisis determinista se conectará aquí en la Fase 1 del MVP.',
@@ -100,7 +101,9 @@ export const es: TranslationDictionary = {
     ],
   },
   report: {
-    heading: 'Informe de análisis de tu CV',
+    heading: 'Mis CVs e informes locales',
+    intro:
+      'Espacio privado en tu propio navegador para guardar distintas versiones de tu currículum, revisar cada diagnóstico, comparar cada CV con múltiples ofertas de empleo y descargar o eliminar cualquiera en un clic. Nada sale de tu equipo y tus informes no caducan hasta que decidas borrarlos.',
     emptyStateTitle: 'Todavía no hay ningún informe cargado en esta sesión',
     emptyStateBody:
       'Vuelve a la página de inicio para subir tu PDF o pegar el texto de tu currículum y generar un análisis local.',

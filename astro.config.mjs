@@ -20,8 +20,11 @@ export default defineConfig({
   },
   vite: {
     optimizeDeps: {
-      include: ['jspdf', 'docx'],
-      exclude: ['pdfjs-dist'],
+      include: ['jspdf', 'docx', 'mammoth'],
+      exclude: ['pdfjs-dist', '@huggingface/transformers'],
+    },
+    worker: {
+      format: 'es',
     },
   },
 });

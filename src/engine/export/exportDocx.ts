@@ -222,6 +222,90 @@ export async function exportReportToDocx(report: AuditReport): Promise<void> {
     }
   }
 
+  // Compatibilidad con ofertas de empleo comparadas
+  const matches =
+    report.jobMatches && report.jobMatches.length > 0
+      ? report.jobMatches
+      : report.jobMatch
+        ? [report.jobMatch]
+        : [];
+
+  if (matches.length > 0) {
+    children.push(
+      new Paragraph({
+        heading: HeadingLevel.HEADING_1,
+        spacing: { before: 280, after: 120 },
+        children: [new TextRun({ text: 'Compatibilidad con ofertas de empleo', color: '181A1F' })],
+      })
+    );
+
+    matches.forEach((match, index) => {
+      const heading = match.jobTitle || `Oferta #${matches.length - index}`;
+      children.push(
+        new Paragraph({
+          heading: HeadingLevel.HEADING_2,
+          spacing: { before: 140, after: 60 },
+          children: [new TextRun({ text: heading, bold: true, color: '181A1F' })],
+        }),
+        new Paragraph({
+          spacing: { after: 60 },
+          children: [
+            new TextRun({ text: 'Coincidencia ESCO: ', bold: true }),
+            new TextRun({
+              text: `${match.escoScore}% (${match.escoMatched.length} de ${
+                match.escoMatched.length + match.escoMissing.length
+              } competencias detectadas)`,
+              bold: true,
+              color: '156D39',
+            }),
+          ],
+        })
+      );
+
+      if (match.semanticScore !== undefined) {
+        const cosinePart =
+          match.semanticRawCosine !== undefined
+            ? `, coseno ${match.semanticRawCosine.toFixed(2)}`
+            : '';
+        children.push(
+          new Paragraph({
+            spacing: { after: 60 },
+            children: [
+              new TextRun({ text: 'Afinidad temática (IA local): ', bold: true }),
+              new TextRun({
+                text: `${match.semanticScore}% (${match.semanticModel ?? 'modelo local'}${cosinePart})`,
+              }),
+            ],
+          })
+        );
+      }
+
+      if (match.escoMatched.length > 0) {
+        children.push(
+          new Paragraph({
+            spacing: { after: 60 },
+            children: [
+              new TextRun({ text: 'Coincidencias: ', bold: true, color: '156D39' }),
+              new TextRun({ text: match.escoMatched.join(', ') }),
+            ],
+          })
+        );
+      }
+
+      if (match.escoMissing.length > 0) {
+        children.push(
+          new Paragraph({
+            spacing: { after: 120 },
+            children: [
+              new TextRun({ text: 'Ausentes en tu CV: ', bold: true, color: '9A5B08' }),
+              new TextRun({ text: match.escoMissing.join(', ') }),
+            ],
+          })
+        );
+      }
+    });
+  }
+
   // Anexo con todas las fuentes citadas y sus enlaces directos
   const citedSources = collectCitedSources(report);
   if (citedSources.length > 0) {

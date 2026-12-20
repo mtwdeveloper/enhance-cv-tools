@@ -14,9 +14,11 @@
   },
   "dependencies": {
     "@astrojs/react": "4.4.2",
+    "@huggingface/transformers": "4.3.2",
     "astro": "5.18.2",
     "docx": "9.18.0",
     "jspdf": "4.2.1",
+    "mammoth": "1.13.1",
     "pdfjs-dist": "6.5.438",
     "react": "19.3.1",
     "react-dom": "19.3.1"

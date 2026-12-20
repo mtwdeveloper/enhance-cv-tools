@@ -25,6 +25,15 @@ const t = getTranslations(SITE_CONFIG.defaultLocale);
         {t.nav.analyze}
       </a>
       <a
+        href={SITE_CONFIG.routes.report}
+        class:list={[
+          'site-nav__link',
+          { 'is-active': currentPath.startsWith(SITE_CONFIG.routes.report) },
+        ]}
+      >
+        {t.nav.myCvs}
+      </a>
+      <a
         href={SITE_CONFIG.routes.methodology}
         class:list={[
           'site-nav__link',

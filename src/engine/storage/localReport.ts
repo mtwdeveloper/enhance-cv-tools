@@ -1,10 +1,9 @@
-import type { AuditReport } from '../types';
+import type { AuditReport, JobMatchResult } from '../types';
 
 const DB_NAME = 'doctorcv-local';
 const DB_VERSION = 1;
 const STORE_NAME = 'reports';
 const LAST_REPORT_KEY = 'doctorcv-last-report-id';
-const REPORT_TTL_MS = 24 * 60 * 60 * 1000; // 24 horas
 
 const VALID_ID_RE = /^[a-zA-Z0-9-]{8,64}$/;
 
@@ -16,6 +15,37 @@ interface StoredRecord {
 
 export function isValidReportId(id: string | null | undefined): id is string {
   return typeof id === 'string' && VALID_ID_RE.test(id);
+}
+
+/**
+ * Normaliza informes antiguos (con un solo `jobMatch`) al formato `jobMatches[]`
+ * y garantiza que cada comparación tenga un `id` único.
+ */
+export function normalizeReport(report: AuditReport): AuditReport {
+  const existingMatches: readonly JobMatchResult[] =
+    report.jobMatches && report.jobMatches.length > 0
+      ? report.jobMatches
+      : report.jobMatch
+        ? [report.jobMatch]
+        : [];
+
+  const normalizedMatches = existingMatches.map((match, index) => ({
+    ...match,
+    id: match.id || `legacy-match-${report.id}-${index}`,
+  }));
+
+  return {
+    ...report,
+    label: report.label?.trim() || report.fileName || undefined,
+    jobMatches: normalizedMatches,
+    jobMatch: undefined,
+  };
+}
+
+export function getReportMatches(report: AuditReport): readonly JobMatchResult[] {
+  if (report.jobMatches && report.jobMatches.length > 0) return report.jobMatches;
+  if (report.jobMatch) return [report.jobMatch];
+  return [];
 }
 
 function openDatabase(): Promise<IDBDatabase> {
@@ -32,47 +62,55 @@ function openDatabase(): Promise<IDBDatabase> {
   });
 }
 
-async function pruneExpired(db: IDBDatabase): Promise<void> {
-  const cutoff = Date.now() - REPORT_TTL_MS;
-  await new Promise<void>((resolve) => {
-    const tx = db.transaction(STORE_NAME, 'readwrite');
-    const store = tx.objectStore(STORE_NAME);
-    const cursorReq = store.openCursor();
-    cursorReq.onsuccess = () => {
-      const cursor = cursorReq.result;
-      if (!cursor) return;
-      const value = cursor.value as StoredRecord;
-      if (!value || typeof value.storedAt !== 'number' || value.storedAt < cutoff) {
-        cursor.delete();
-      }
-      cursor.continue();
-    };
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => resolve();
-  });
-}
-
+/**
+ * Guarda o actualiza un informe de CV en IndexedDB local (sin caducidad automática).
+ * Permanece en el navegador del usuario hasta que decida borrarlo.
+ */
 export async function saveLocalReport(report: AuditReport): Promise<void> {
+  const normalized = normalizeReport(report);
   const db = await openDatabase();
   try {
-    await pruneExpired(db);
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, 'readwrite');
       const store = tx.objectStore(STORE_NAME);
       const record: StoredRecord = {
-        id: report.id,
+        id: normalized.id,
         storedAt: Date.now(),
-        report,
+        report: normalized,
       };
       store.put(record);
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error ?? new Error('No se pudo guardar el informe local.'));
     });
     try {
-      localStorage.setItem(LAST_REPORT_KEY, report.id);
+      localStorage.setItem(LAST_REPORT_KEY, normalized.id);
     } catch {
       // Si localStorage está bloqueado, el enlace seguirá usando ?id=...
     }
+  } finally {
+    db.close();
+  }
+}
+
+export async function listLocalReports(): Promise<AuditReport[]> {
+  const db = await openDatabase();
+  try {
+    const records = await new Promise<StoredRecord[]>((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const store = tx.objectStore(STORE_NAME);
+      const req = store.getAll();
+      req.onsuccess = () => resolve((req.result as StoredRecord[]) ?? []);
+      req.onerror = () => reject(req.error ?? new Error('No se pudieron listar los informes locales.'));
+    });
+
+    return records
+      .filter((record) => record && record.report)
+      .sort((a, b) => {
+        const dateA = Date.parse(a.report.createdAt) || a.storedAt || 0;
+        const dateB = Date.parse(b.report.createdAt) || b.storedAt || 0;
+        return dateB - dateA;
+      })
+      .map((record) => normalizeReport(record.report));
   } finally {
     db.close();
   }
@@ -85,30 +123,17 @@ export async function loadLocalReport(id?: string | null): Promise<AuditReport |
       const last = localStorage.getItem(LAST_REPORT_KEY);
       if (isValidReportId(last)) targetId = last;
     } catch {
-      return null;
+      // Ignorar si localStorage no está disponible
     }
   }
-  if (!targetId) return null;
 
-  const db = await openDatabase();
-  try {
-    await pruneExpired(db);
-    const record = await new Promise<StoredRecord | undefined>((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readonly');
-      const store = tx.objectStore(STORE_NAME);
-      const req = store.get(targetId);
-      req.onsuccess = () => resolve(req.result as StoredRecord | undefined);
-      req.onerror = () => reject(req.error ?? new Error('No se pudo leer el informe local.'));
-    });
-    if (!record) return null;
-    if (Date.now() - record.storedAt > REPORT_TTL_MS) {
-      await deleteLocalReport(record.id);
-      return null;
-    }
-    return record.report;
-  } finally {
-    db.close();
+  const all = await listLocalReports();
+  if (all.length === 0) return null;
+  if (targetId) {
+    const exact = all.find((item) => item.id === targetId);
+    if (exact) return exact;
   }
+  return all[0] ?? null;
 }
 
 export async function deleteLocalReport(id: string): Promise<void> {

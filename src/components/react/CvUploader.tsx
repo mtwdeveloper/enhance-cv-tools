@@ -2,6 +2,12 @@ import { useId, useRef, useState, type ChangeEvent, type DragEvent } from 'react
 import { SITE_CONFIG } from '../../config/site';
 import { analyzeCv } from '../../engine/analyzeCv';
 import {
+  DocxExtractionError,
+  MAX_DOCX_SIZE_BYTES,
+  extractDocxDocument,
+} from '../../engine/docx/extractDocx';
+import { matchJobWithEsco } from '../../engine/matching/matchJob';
+import {
   MAX_PDF_SIZE_BYTES,
   PdfExtractionError,
   extractPdfDocument,
@@ -10,46 +16,99 @@ import { saveLocalReport } from '../../engine/storage/localReport';
 import type { AuditReport } from '../../engine/types';
 import './CvUploader.scss';
 
-type UploadMode = 'pdf' | 'text';
+type UploadMode = 'file' | 'text';
 
 const MIN_TEXT_LENGTH = 40;
+const MIN_JOB_LENGTH = 20;
 
-export default function CvUploader() {
-  const [mode, setMode] = useState<UploadMode>('pdf');
+interface CvUploaderProps {
+  /** Cuando se usa embebido dentro de «Mis CVs» (/informe) */
+  embedded?: boolean;
+  /** Callback al crear y guardar un nuevo análisis en IndexedDB */
+  onReportCreated?: (report: AuditReport) => void;
+}
+
+export default function CvUploader({ embedded = false, onReportCreated }: CvUploaderProps) {
+  const [mode, setMode] = useState<UploadMode>('file');
+  const [cvLabel, setCvLabel] = useState('');
   const [pastedText, setPastedText] = useState('');
+  const [jobTitle, setJobTitle] = useState('');
+  const [jobDescription, setJobDescription] = useState('');
   const [isDragging, setIsDragging] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [completedReport, setCompletedReport] = useState<AuditReport | null>(null);
 
+  const labelInputId = useId();
   const fileInputId = useId();
   const textareaId = useId();
+  const jobTitleInputId = useId();
+  const jobInputId = useId();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   async function finalizeAnalysis(report: AuditReport): Promise<void> {
-    await saveLocalReport(report);
-    setCompletedReport(report);
+    const cleanLabel = cvLabel.trim() || report.fileName || undefined;
+    const trimmedJob = jobDescription.trim();
+    const jobMatches =
+      trimmedJob.length >= MIN_JOB_LENGTH
+        ? [
+            matchJobWithEsco(report.extractedText, trimmedJob, SITE_CONFIG.defaultLocale, {
+              jobTitle,
+            }),
+          ]
+        : [];
+
+    const enrichedReport: AuditReport = {
+      ...report,
+      label: cleanLabel,
+      jobMatches,
+    };
+
+    await saveLocalReport(enrichedReport);
+
+    if (onReportCreated) {
+      setCvLabel('');
+      setPastedText('');
+      setJobTitle('');
+      setJobDescription('');
+      setCompletedReport(null);
+      onReportCreated(enrichedReport);
+      return;
+    }
+
+    setCompletedReport(enrichedReport);
   }
 
-  async function handlePdfFile(file: File): Promise<void> {
+  async function handleDocumentFile(file: File): Promise<void> {
     setErrorMessage(null);
     setCompletedReport(null);
 
-    if (file.size > MAX_PDF_SIZE_BYTES) {
-      setErrorMessage('El archivo supera el límite de 10 MB. Prueba a comprimir el PDF o pegar el texto.');
+    const lowerName = file.name.toLowerCase();
+    const isDocx =
+      lowerName.endsWith('.docx') ||
+      file.type ===
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    const maxBytes = isDocx ? MAX_DOCX_SIZE_BYTES : MAX_PDF_SIZE_BYTES;
+
+    if (file.size > maxBytes) {
+      setErrorMessage('El archivo supera el límite de 10 MB. Prueba a comprimirlo o pegar el texto.');
       return;
     }
 
     setIsProcessing(true);
     try {
-      const doc = await extractPdfDocument(file, SITE_CONFIG.defaultLocale);
+      const doc = isDocx
+        ? await extractDocxDocument(file, SITE_CONFIG.defaultLocale)
+        : await extractPdfDocument(file, SITE_CONFIG.defaultLocale);
       const report = analyzeCv(doc);
       await finalizeAnalysis(report);
     } catch (error) {
-      if (error instanceof PdfExtractionError) {
+      if (error instanceof PdfExtractionError || error instanceof DocxExtractionError) {
         setErrorMessage(error.message);
       } else {
-        setErrorMessage('Ocurrió un error al procesar el PDF en local. Prueba a pegar el texto del CV.');
+        setErrorMessage(
+          'Ocurrió un error al procesar el archivo en local. Prueba a pegar el texto del CV.'
+        );
       }
     } finally {
       setIsProcessing(false);
@@ -62,7 +121,7 @@ export default function CvUploader() {
   function handleFileChange(event: ChangeEvent<HTMLInputElement>): void {
     const file = event.target.files?.[0];
     if (file) {
-      void handlePdfFile(file);
+      void handleDocumentFile(file);
     }
   }
 
@@ -81,7 +140,7 @@ export default function CvUploader() {
     setIsDragging(false);
     const file = event.dataTransfer.files?.[0];
     if (file) {
-      void handlePdfFile(file);
+      void handleDocumentFile(file);
     }
   }
 
@@ -120,20 +179,38 @@ export default function CvUploader() {
     : SITE_CONFIG.routes.report;
 
   return (
-    <div className="uploader">
+    <div className={`uploader${embedded ? ' uploader--embedded' : ''}`}>
+      {!completedReport && (
+        <div className="uploader__meta-field">
+          <label htmlFor={labelInputId} className="uploader__label">
+            Nombre para guardar este CV (opcional)
+          </label>
+          <input
+            id={labelInputId}
+            type="text"
+            className="uploader__text-input"
+            placeholder="Ej.: Desarrollo Web, Diseño editorial, Posproducción..."
+            value={cvLabel}
+            maxLength={80}
+            onChange={(event) => setCvLabel(event.target.value)}
+            disabled={isProcessing}
+          />
+        </div>
+      )}
+
       {!completedReport && (
         <div className="uploader__tabs" role="tablist" aria-label="Método de entrada">
           <button
             type="button"
             role="tab"
-            aria-selected={mode === 'pdf'}
-            className={`uploader__tab${mode === 'pdf' ? ' is-active' : ''}`}
+            aria-selected={mode === 'file'}
+            className={`uploader__tab${mode === 'file' ? ' is-active' : ''}`}
             onClick={() => {
-              setMode('pdf');
+              setMode('file');
               setErrorMessage(null);
             }}
           >
-            Subir PDF
+            Subir PDF o DOCX
           </button>
           <button
             type="button"
@@ -150,7 +227,7 @@ export default function CvUploader() {
         </div>
       )}
 
-      {!completedReport && mode === 'pdf' && (
+      {!completedReport && mode === 'file' && (
         <div
           className={`uploader__dropzone${isDragging ? ' is-dragging' : ''}`}
           role="button"
@@ -171,7 +248,7 @@ export default function CvUploader() {
             ref={fileInputRef}
             id={fileInputId}
             type="file"
-            accept=".pdf,application/pdf"
+            accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             className="uploader__file-input"
             onChange={handleFileChange}
             disabled={isProcessing}
@@ -182,7 +259,9 @@ export default function CvUploader() {
               <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" strokeLinecap="round" />
             </svg>
           </span>
-          <p className="uploader__drop-title">Arrastra tu CV en PDF aquí o haz clic para seleccionarlo</p>
+          <p className="uploader__drop-title">
+            Arrastra tu CV en PDF o DOCX aquí o haz clic para seleccionarlo
+          </p>
           <p id={`${fileInputId}-hint`} className="uploader__drop-hint">
             Máximo 10 MB · Procesamiento local en tu navegador · Nunca se sube a ningún servidor
           </p>
@@ -216,6 +295,38 @@ export default function CvUploader() {
             </button>
           </div>
         </div>
+      )}
+
+      {!completedReport && (
+        <details className="uploader__job-details">
+          <summary>Comparar con una oferta de empleo (opcional)</summary>
+          <div className="uploader__textarea-wrap">
+            <label htmlFor={jobTitleInputId} className="uploader__label">
+              Título o referencia de la oferta (opcional)
+            </label>
+            <input
+              id={jobTitleInputId}
+              type="text"
+              className="uploader__text-input"
+              placeholder="Ej.: Desarrollador Frontend — Empresa X"
+              value={jobTitle}
+              maxLength={100}
+              onChange={(event) => setJobTitle(event.target.value)}
+              disabled={isProcessing}
+            />
+            <label htmlFor={jobInputId} className="uploader__label">
+              Pega la descripción de la oferta para medir compatibilidad ESCO (y opcionalmente con IA local)
+            </label>
+            <textarea
+              id={jobInputId}
+              className="uploader__textarea uploader__textarea--compact"
+              placeholder="Requisitos, tecnologías, idiomas, responsabilidades de la oferta..."
+              value={jobDescription}
+              onChange={(event) => setJobDescription(event.target.value)}
+              disabled={isProcessing}
+            />
+          </div>
+        </details>
       )}
 
       {isProcessing && (
@@ -261,6 +372,11 @@ export default function CvUploader() {
             <span className="uploader__count uploader__count--good">
               {completedReport.counts.good} punto{completedReport.counts.good === 1 ? '' : 's'} fuerte{completedReport.counts.good === 1 ? '' : 's'}
             </span>
+            {completedReport.jobMatches && completedReport.jobMatches.length > 0 && (
+              <span className="uploader__count">
+                Oferta ESCO: {completedReport.jobMatches[0].escoScore}%
+              </span>
+            )}
           </div>
 
           <div className="uploader__ready-actions">

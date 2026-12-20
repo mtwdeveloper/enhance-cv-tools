@@ -13,6 +13,7 @@ export interface TranslationDictionary {
     skipToContent: string;
     home: string;
     analyze: string;
+    myCvs: string;
     methodology: string;
     privacy: string;
     legalNotice: string;
@@ -64,6 +65,7 @@ export interface TranslationDictionary {
   };
   report: {
     heading: string;
+    intro: string;
     emptyStateTitle: string;
     emptyStateBody: string;
     emptyStateCta: string;

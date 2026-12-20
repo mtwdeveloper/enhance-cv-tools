@@ -23,8 +23,11 @@ Como pasas el tráfico por el proxy de Cloudflare:
 3. Sube un PDF real, abre `/informe`, descarga **PDF** y **DOCX**, y verifica en **DevTools → Network** que no sale ninguna petición hacia servidores externos.
 4. *(Si en el futuro actualizas la versión de Astro, ejecuta `pnpm build && node deploy/compute-csp-hashes.mjs` para comprobar si han cambiado los 3 hashes SHA-256 internos de hidratación de islas).*
 
-## 4. Fases futuras
-Cuando llegues a la **Fase 2 (IA local)** o si en el futuro añades **donaciones** o **anuncios**:
-- IA local (modelos desde Hugging Face): añadir los dominios exactos de descarga en `connect-src`.
+## 4. IA local de Fase 2 (embeddings multilingües) y fases futuras
+El CSP incluido en [traefik-headers.yml](./traefik-headers.yml) y [nginx.conf](./nginx.conf) ya contempla la **Fase 2** opcional:
+- `'wasm-unsafe-eval'` en `script-src` para compilar WebAssembly (ONNX Runtime Web).
+- Dominios de **Hugging Face** (pesos del modelo `Xenova/paraphrase-multilingual-MiniLM-L12-v2`) y `cdn.jsdelivr.net` (runtime WASM de ONNX) en `connect-src`, **solo** usados cuando el usuario pulsa explícitamente *"Calcular similitud semántica (IA local)"*. Ningún dato del CV se envía a esos dominios.
+- `worker-src 'self' blob:` para Web Workers de análisis.
+- Si prefieres no habilitar la IA local en un despliegue concreto, puedes quitar `'wasm-unsafe-eval'` y los dominios externos de `connect-src` y dejar `connect-src 'self'`.
 - Donaciones: un enlace externo (`<a target="_blank" rel="noopener noreferrer">`) **no requiere** relajar el CSP ni cargar cookies.
 - Scripts de terceros (solo si decides añadir anuncios más adelante): revisar cuidadosamente tanto el CSP como la política de cookies/privacidad antes de activarlos.

@@ -110,7 +110,7 @@ export const legalContentEs: LegalContent = {
         id: 'conservacion',
         heading: '4. Conservación y cesión de datos',
         paragraphs: [
-          'Los informes temporales generados en el navegador permanecen únicamente en tu propio equipo (hasta 24 horas o hasta que pulses «Borrar de mi navegador»).',
+          'Los informes y CVs que guardas en la sección «Mis CVs» permanecen exclusivamente en tu propio navegador (sin caducidad automática) hasta que decidas borrarlos uno a uno o todos de golpe desde los botones de eliminación, o al limpiar los datos del sitio.',
           'En caso de consultas voluntarias por correo electrónico, los datos se conservarían solo el tiempo necesario para atender la solicitud y no se cederán ni venderán a terceros, salvo obligación legal.',
         ],
       },
@@ -149,8 +149,8 @@ export const legalContentEs: LegalContent = {
       {
         key: 'doctorcv-local (store: reports)',
         technology: 'IndexedDB',
-        purpose: 'Transferir tu informe de análisis entre la portada y la pestaña /informe sin pasar por ningún servidor.',
-        duration: 'Expiración automática a las 24 horas o borrado inmediato desde el propio informe.',
+        purpose: 'Guardar tus análisis de CVs y comparaciones de ofertas en «Mis CVs» sin pasar por ningún servidor.',
+        duration: 'Persistente en tu navegador hasta que los borres manualmente o limpies los datos del sitio.',
         personalData: 'Se guarda exclusivamente en tu dispositivo; nunca se envía a la red.',
       },
     ],
