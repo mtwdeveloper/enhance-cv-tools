@@ -22,7 +22,7 @@ Muchas herramientas para revisar CVs exigen registro, cobran suscripciones eleva
   4. **Legibilidad técnica (ATS)** (PDF escaneado, multicolumna, párrafos densos, símbolos decorativos y URLs rotas).
 - **Biblioteca local «Mis CVs» (`/informe`):**
   - Acceso directo desde el menú superior (**«Mis CVs»**) sin necesidad de volver a subir tus documentos.
-  - Almacenamiento local persistente en `IndexedDB` (**sin caducidad automática**, con botones claros para renombrar, descargar PDF/DOCX, eliminar un CV concreto o borrar todos).
+  - Almacenamiento local persistente en `IndexedDB` (**sin caducidad automática**, con botones claros para **reevaluar con las reglas actuales**, renombrar, descargar PDF/DOCX, eliminar un CV concreto o borrar todos).
   - Botón **«Nuevo análisis»** que despliega el cargador de PDF/DOCX/texto directamente en la misma página.
   - Filtros combinables por prioridad (**Crítico / Recomendado / Buen trabajo**) y por tarjeta de área.
   - Vista desplegable **"Así ve tu CV un sistema ATS"** con el texto plano extraído.
@@ -31,8 +31,10 @@ Muchas herramientas para revisar CVs exigen registro, cobran suscripciones eleva
   - Guarda y gestiona **múltiples comparaciones de ofertas** por cada CV (con título opcional, recalcular y eliminar individualmente).
   - Comparación instantánea con un subconjunto curado de la taxonomía europea **ESCO** (coincidencias y competencias ausentes en tu CV).
   - **Afinidad temática opcional con IA local** en Web Worker (`@huggingface/transformers` con `Xenova/paraphrase-multilingual-MiniLM-L12-v2` cuantizado `q8`, ~120 MB descargados una sola vez a la caché del navegador, mostrando el coseno bruto y recalibrada para evitar falsos `100%`). No sustituye la revisión de requisitos concretos de ESCO; los datos de tu CV nunca abandonan tu dispositivo.
-- **Privacidad y legalidad:**
+- **Privacidad, PWA y legalidad:**
   - **0 cookies** propias ni de terceros.
+  - **PWA instalable y 100% offline:** incluye `manifest.webmanifest`, iconos adaptables y un Service Worker generado en compilación (`deploy/generate-sw-precache.mjs`) que precachea rutas, workers y librerías locales para funcionar incluso en modo avión.
+  - **SEO, Open Graph, Schema.org y descubrimiento IA:** etiquetas `canonical`, Open Graph + Twitter Cards (`public/og-image.png`), JSON-LD (`WebSite`, `WebApplication`, `FAQPage`, `BreadcrumbList`), `/robots.txt`, `/sitemap.xml` y `/llms.txt`.
   - Páginas legales adaptadas para España: `/aviso-legal`, `/privacidad` y `/cookies`.
   - Selector de tema **claro / oscuro** (modo claro sin blanco puro, identidad corporativa en gradación de verdes).
   - Configuraciones de **CSP estricto** listas para **Coolify + Traefik + Cloudflare** en `deploy/`.
@@ -54,20 +56,26 @@ Muchas herramientas para revisar CVs exigen registro, cobran suscripciones eleva
 ## Estructura del proyecto
 
 ```text
-├── deploy/                  # Configuraciones Traefik/Nginx, cálculo de hashes CSP y guía de VPS
+├── deploy/                  # Configuraciones Traefik/Nginx, hashes CSP, generador SW PWA y guía VPS
 ├── public/
+│   ├── icons/               # Iconos PNG PWA (192, 512, maskable y apple-touch-icon)
 │   ├── workers/             # pdf.worker.min.mjs servido localmente (sin CDNs)
+│   ├── manifest.webmanifest # Manifiesto PWA instalable
+│   ├── og-image.png         # Imagen Open Graph / Twitter Cards (1200×630)
+│   ├── mobile-menu.js       # Menú móvil a pantalla completa (< 768px) accesible
+│   ├── sw-register.js       # Registro del Service Worker offline (en producción)
 │   ├── theme-init.js        # Inicialización síncrona de tema sin parpadeo
 │   └── theme-toggle.js      # Selector claro/oscuro compatible entre navegadores
 ├── src/
 │   ├── components/
-│   │   ├── astro/           # Header, Footer
+│   │   ├── astro/           # Header, Footer, Icon
 │   │   └── react/           # CvUploader, ReportView (+ archivos .scss)
 │   ├── config/site.ts       # Marca, autor y rutas centralizadas
 │   ├── data/
 │   │   ├── dictionaries/es/ # Verbos de acción, clichés, secciones, patrones RGPD
 │   │   ├── esco/            # Subconjunto curado de competencias ESCO (UE)
 │   │   ├── guidelines/      # Directrices esenciales de la Home
+│   │   ├── home/            # Secciones editoriales de la Home (4 pasos, funciones, filosofía, FAQ)
 │   │   ├── legal/           # Contenido de Aviso Legal, Privacidad y Cookies
 │   │   └── sources.ts       # Catálogo oficial de fuentes verificadas
 │   ├── engine/
@@ -77,12 +85,12 @@ Muchas herramientas para revisar CVs exigen registro, cobran suscripciones eleva
 │   │   ├── matching/        # Matching ESCO y similitud coseno calibrada
 │   │   ├── pdf/             # Extractor local de PDF por coordenadas (x, y)
 │   │   ├── rules/           # Reglas puras (privacidad, estructura, impacto, ATS)
-│   │   ├── storage/         # IndexedDB temporal con expiración a 24 h
+│   │   ├── storage/         # IndexedDB persistente sin caducidad automática
 │   │   ├── __tests__/       # Tests unitarios (Vitest)
 │   │   └── analyzeCv.ts     # Orquestador determinista
 │   ├── i18n/                # Diccionarios tipados (es activo; listo para en)
 │   ├── layouts/             # BaseLayout.astro
-│   ├── pages/               # /, /informe, /metodologia, /aviso-legal, /privacidad, /cookies
+│   ├── pages/               # /, /informe, /metodologia, /aviso-legal, /privacidad, /cookies, /robots.txt, /sitemap.xml, /llms.txt
 │   └── styles/              # SCSS modular (layers, reset, tokens, themes, mixins, main)
 ├── AGENTS.md                # Convenciones del proyecto para agentes y colaboradores
 ├── LICENSE                  # Licencia MIT

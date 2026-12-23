@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev --host 127.0.0.1",
-    "build": "astro check && astro build",
+    "build": "astro check && astro build && node deploy/generate-sw-precache.mjs",
     "preview": "astro preview --host 127.0.0.1",
     "check": "astro check",
     "lint": "oxlint",

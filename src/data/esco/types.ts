@@ -6,11 +6,11 @@ export type EscoCategory =
   | 'management-business'
   | 'marketing-sales'
   | 'communication-soft'
-  | 'languages';
+  | 'languages'
 
 export interface EscoSkill {
-  id: string;
-  label: string;
-  category: EscoCategory;
-  aliases: readonly string[];
+  id: string
+  label: string
+  category: EscoCategory
+  aliases: readonly string[]
 }

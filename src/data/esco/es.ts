@@ -1,4 +1,4 @@
-import type { EscoSkill } from './types';
+import type { EscoSkill } from './types'
 
 /**
  * Subconjunto curado de competencias basadas en la Clasificación Europea ESCO (UE).
@@ -628,4 +628,4 @@ export const escoSkillsEs: readonly EscoSkill[] = [
     aliases: ['portugues', 'portuguese'],
   },
   { id: 'lang-it', label: 'Italiano', category: 'languages', aliases: ['italiano', 'italian'] },
-];
+]

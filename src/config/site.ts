@@ -22,6 +22,6 @@ export const SITE_CONFIG = {
     legalNotice: '/aviso-legal',
     cookies: '/cookies',
   },
-} as const;
+} as const
 
-export type SupportedLocale = (typeof SITE_CONFIG.supportedLocales)[number];
+export type SupportedLocale = (typeof SITE_CONFIG.supportedLocales)[number]

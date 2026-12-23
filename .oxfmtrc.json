@@ -3,7 +3,7 @@
   "printWidth": 100,
   "tabWidth": 2,
   "useTabs": false,
-  "semi": true,
+  "semi": false,
   "singleQuote": true,
   "trailingComma": "es5",
   "ignorePatterns": ["dist", ".astro", "node_modules", "public/workers", "pnpm-lock.yaml"]

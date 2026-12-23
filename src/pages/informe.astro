@@ -1,13 +1,17 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { SITE_CONFIG } from '../config/site';
-import { getTranslations } from '../i18n';
-import ReportView from '../components/react/ReportView';
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { SITE_CONFIG } from '../config/site'
+import { getTranslations } from '../i18n'
+import ReportView from '../components/react/ReportView'
 
-const t = getTranslations(SITE_CONFIG.defaultLocale);
+const t = getTranslations(SITE_CONFIG.defaultLocale)
 ---
 
-<BaseLayout title={t.meta.reportTitle} description={t.meta.reportDescription}>
+<BaseLayout
+  title={t.meta.reportTitle}
+  description={t.meta.reportDescription}
+  breadcrumbTitle={t.nav.myCvs}
+>
   <section class="report-shell">
     <div class="container">
       <header class="report-shell__header">

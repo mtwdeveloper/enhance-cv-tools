@@ -1,5 +1,5 @@
-import { SITE_CONFIG } from '../../config/site';
-import type { LegalContent } from './types';
+import { SITE_CONFIG } from '../../config/site'
+import type { LegalContent } from './types'
 
 /**
  * Textos legales adaptados de mtwdev.com para el funcionamiento 100% local de DoctorCV.
@@ -185,4 +185,4 @@ export const legalContentEs: LegalContent = {
       },
     ],
   },
-};
+}

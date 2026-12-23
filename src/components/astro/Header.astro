@@ -1,13 +1,39 @@
 ---
-import { SITE_CONFIG } from '../../config/site';
-import { getTranslations } from '../../i18n';
+import { SITE_CONFIG } from '../../config/site'
+import { getTranslations } from '../../i18n'
 
 interface Props {
-  currentPath?: string;
+  currentPath?: string
 }
 
-const { currentPath = '/' } = Astro.props;
-const t = getTranslations(SITE_CONFIG.defaultLocale);
+const { currentPath = '/' } = Astro.props
+const t = getTranslations(SITE_CONFIG.defaultLocale)
+const navItems = [
+  {
+    href: SITE_CONFIG.routes.uploadSection,
+    label: t.nav.analyze,
+    isActive: currentPath === SITE_CONFIG.routes.home,
+    isCurrentPage: false,
+  },
+  {
+    href: SITE_CONFIG.routes.report,
+    label: t.nav.myCvs,
+    isActive: currentPath.startsWith(SITE_CONFIG.routes.report),
+    isCurrentPage: currentPath.startsWith(SITE_CONFIG.routes.report),
+  },
+  {
+    href: SITE_CONFIG.routes.methodology,
+    label: t.nav.methodology,
+    isActive: currentPath.startsWith(SITE_CONFIG.routes.methodology),
+    isCurrentPage: currentPath.startsWith(SITE_CONFIG.routes.methodology),
+  },
+  {
+    href: SITE_CONFIG.routes.privacy,
+    label: t.nav.privacy,
+    isActive: currentPath.startsWith(SITE_CONFIG.routes.privacy),
+    isCurrentPage: currentPath.startsWith(SITE_CONFIG.routes.privacy),
+  },
+]
 ---
 
 <header class="site-header">
@@ -19,40 +45,18 @@ const t = getTranslations(SITE_CONFIG.defaultLocale);
       <span class="site-brand__name">{SITE_CONFIG.brandName}</span>
     </a>
 
-    <nav class="site-nav" aria-label="Navegación principal">
-      <a
-        href={SITE_CONFIG.routes.uploadSection}
-        class:list={['site-nav__link', { 'is-active': currentPath === SITE_CONFIG.routes.home }]}
-      >
-        {t.nav.analyze}
-      </a>
-      <a
-        href={SITE_CONFIG.routes.report}
-        class:list={[
-          'site-nav__link',
-          { 'is-active': currentPath.startsWith(SITE_CONFIG.routes.report) },
-        ]}
-      >
-        {t.nav.myCvs}
-      </a>
-      <a
-        href={SITE_CONFIG.routes.methodology}
-        class:list={[
-          'site-nav__link',
-          { 'is-active': currentPath.startsWith(SITE_CONFIG.routes.methodology) },
-        ]}
-      >
-        {t.nav.methodology}
-      </a>
-      <a
-        href={SITE_CONFIG.routes.privacy}
-        class:list={[
-          'site-nav__link',
-          { 'is-active': currentPath.startsWith(SITE_CONFIG.routes.privacy) },
-        ]}
-      >
-        {t.nav.privacy}
-      </a>
+    <div class="site-header__actions">
+      <nav class="site-nav" aria-label="Navegación principal">
+        {navItems.map((item) => (
+          <a
+            href={item.href}
+            class:list={['site-nav__link', { 'is-active': item.isActive }]}
+            aria-current={item.isCurrentPage ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
 
       <button type="button" class="theme-toggle" data-theme-toggle>
         <span class="theme-toggle__to-dark">
@@ -85,11 +89,85 @@ const t = getTranslations(SITE_CONFIG.defaultLocale);
           <span class="sr-only">{t.nav.switchToLight}</span>
         </span>
       </button>
-    </nav>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        aria-expanded="false"
+        aria-controls="mobile-menu-overlay"
+        aria-label={t.nav.openMenu}
+        data-menu-toggle
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
   </div>
 </header>
 
+<div
+  id="mobile-menu-overlay"
+  class="mobile-menu"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Menú de navegación"
+  hidden
+  data-mobile-menu
+>
+  <div class="container mobile-menu__header">
+    <a href={SITE_CONFIG.routes.home} class="site-brand">
+      <span class="site-brand__mark" aria-hidden="true">
+        +
+      </span>
+      <span class="site-brand__name">{SITE_CONFIG.brandName}</span>
+    </a>
+
+    <button type="button" class="menu-toggle" aria-label={t.nav.closeMenu} data-menu-close>
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M18 6L6 18M6 6l12 12" />
+      </svg>
+    </button>
+  </div>
+
+  <nav class="container mobile-menu__nav" aria-label="Navegación principal móvil">
+    {navItems.map((item) => (
+      <a
+        href={item.href}
+        class:list={['mobile-menu__link', { 'is-active': item.isActive }]}
+        aria-current={item.isCurrentPage ? 'page' : undefined}
+      >
+        {item.label}
+      </a>
+    ))}
+  </nav>
+
+  <div class="container mobile-menu__footer">
+    <a href={SITE_CONFIG.routes.legalNotice}>{t.nav.legalNotice}</a>
+    <a href={SITE_CONFIG.routes.cookies}>{t.nav.cookies}</a>
+  </div>
+</div>
+
 <script is:inline src="/theme-toggle.js" defer></script>
+<script is:inline src="/mobile-menu.js" defer></script>
 
 <style lang="scss">
   @use '../../styles/mixins' as *;
@@ -111,6 +189,16 @@ const t = getTranslations(SITE_CONFIG.defaultLocale);
     min-height: 3.75rem;
   }
 
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+
+    @include mq('md') {
+      gap: var(--space-5);
+    }
+  }
+
   .site-brand {
     display: inline-flex;
     align-items: center;
@@ -120,6 +208,7 @@ const t = getTranslations(SITE_CONFIG.defaultLocale);
     font-weight: 650;
     font-size: var(--text-base);
     letter-spacing: -0.02em;
+    flex-shrink: 0;
   }
 
   .site-brand__mark {
@@ -136,12 +225,12 @@ const t = getTranslations(SITE_CONFIG.defaultLocale);
   }
 
   .site-nav {
-    display: flex;
+    display: none;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--space-5);
 
-    @include mq('sm') {
-      gap: var(--space-5);
+    @include mq('md') {
+      display: flex;
     }
   }
 
@@ -149,6 +238,7 @@ const t = getTranslations(SITE_CONFIG.defaultLocale);
     font-size: var(--text-sm);
     color: var(--text-secondary);
     text-decoration: none;
+    white-space: nowrap;
     padding-block: var(--space-1);
     transition: color var(--transition-fast);
 
@@ -158,17 +248,19 @@ const t = getTranslations(SITE_CONFIG.defaultLocale);
     }
   }
 
-  .theme-toggle {
+  .theme-toggle,
+  .menu-toggle {
     display: inline-grid;
     place-items: center;
-    width: 2.125rem;
-    height: 2.125rem;
+    width: 2.5rem;
+    height: 2.5rem;
     padding: 0;
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-sm);
     background-color: var(--surface-card);
     color: var(--text-secondary);
     cursor: pointer;
+    flex-shrink: 0;
     transition:
       background-color var(--transition-fast),
       border-color var(--transition-fast),
@@ -178,6 +270,96 @@ const t = getTranslations(SITE_CONFIG.defaultLocale);
       background-color: var(--surface-elevated);
       border-color: var(--border-strong);
       color: var(--text-primary);
+    }
+  }
+
+  .menu-toggle {
+    @include mq('md') {
+      display: none;
+    }
+  }
+
+  .mobile-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--surface-page);
+    padding-block-end: var(--space-8);
+    overflow-y: auto;
+
+    &[hidden] {
+      display: none;
+    }
+
+    @include mq('md') {
+      display: none;
+    }
+  }
+
+  .mobile-menu__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 3.75rem;
+    border-block-end: 1px solid var(--border-subtle);
+  }
+
+  .mobile-menu__nav {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-2);
+    flex: 1;
+    padding-block: var(--space-8);
+  }
+
+  .mobile-menu__link {
+    display: flex;
+    align-items: center;
+    min-height: 3.25rem;
+    padding-block: var(--space-3);
+    padding-inline: var(--space-4);
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    font-size: var(--text-xl);
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      color var(--transition-fast);
+
+    &:hover {
+      background-color: var(--surface-subtle);
+      color: var(--text-primary);
+    }
+
+    &.is-active {
+      background-color: var(--color-accent-soft);
+      border-color: var(--color-accent-border);
+      color: var(--color-accent);
+    }
+  }
+
+  .mobile-menu__footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5);
+    padding-block-start: var(--space-5);
+    border-block-start: 1px solid var(--border-subtle);
+    font-size: var(--text-sm);
+
+    a {
+      color: var(--text-muted);
+      text-decoration: none;
+
+      &:hover {
+        color: var(--text-primary);
+      }
     }
   }
 

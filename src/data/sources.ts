@@ -1,14 +1,14 @@
-export type SourceCategory = 'eu' | 'spain-public' | 'unions' | 'academic' | 'hr-associations';
+export type SourceCategory = 'eu' | 'spain-public' | 'unions' | 'academic' | 'hr-associations'
 
 export interface OfficialSource {
-  id: string;
-  shortLabel: string;
-  organization: string;
-  title: string;
-  category: SourceCategory;
-  scope: 'ES' | 'UE' | 'Internacional';
-  url: string;
-  summary: string;
+  id: string
+  shortLabel: string
+  organization: string
+  title: string
+  category: SourceCategory
+  scope: 'ES' | 'UE' | 'Internacional'
+  url: string
+  summary: string
 }
 
 export const SOURCE_CATEGORY_LABELS_ES: Record<SourceCategory, string> = {
@@ -17,7 +17,7 @@ export const SOURCE_CATEGORY_LABELS_ES: Record<SourceCategory, string> = {
   unions: 'Sindicatos y Derechos Laborales',
   academic: 'Comunidad Académica y Universidades',
   'hr-associations': 'Asociaciones Profesionales de RRHH',
-};
+}
 
 export const OFFICIAL_SOURCES: readonly OfficialSource[] = [
   {
@@ -141,8 +141,8 @@ export const OFFICIAL_SOURCES: readonly OfficialSource[] = [
     summary:
       'Asociación profesional de referencia en Europa sobre prácticas de selección basadas en evidencia y criterios objetivos de evaluación.',
   },
-] as const;
+] as const
 
 export function getSourceById(id: string): OfficialSource | undefined {
-  return OFFICIAL_SOURCES.find((source) => source.id === id);
+  return OFFICIAL_SOURCES.find((source) => source.id === id)
 }

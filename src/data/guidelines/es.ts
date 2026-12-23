@@ -1,4 +1,4 @@
-import type { GuidelineItem } from './types';
+import type { GuidelineItem } from './types'
 
 export const coreGuidelinesEs: readonly GuidelineItem[] = [
   {
@@ -25,4 +25,4 @@ export const coreGuidelinesEs: readonly GuidelineItem[] = [
     body: 'Evita exportar el currículum como imagen escaneada o saturarlo de gráficos que rompan la lectura automática. La claridad tipográfica supera siempre al exceso decorativo.',
     sourceIds: ['eures-living-working', 'cipd-recruitment'],
   },
-] as const;
+] as const

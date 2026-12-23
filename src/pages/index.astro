@@ -1,23 +1,87 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { SITE_CONFIG } from '../config/site';
-import { getTranslations } from '../i18n';
-import { OFFICIAL_SOURCES } from '../data/sources';
-import { getCoreGuidelines } from '../data/guidelines';
-import CvUploader from '../components/react/CvUploader';
+import Icon from '../components/astro/Icon.astro'
+import CvUploader from '../components/react/CvUploader'
+import { SITE_CONFIG } from '../config/site'
+import { getCoreGuidelines } from '../data/guidelines'
+import { getHomeContent } from '../data/home'
+import { OFFICIAL_SOURCES } from '../data/sources'
+import { getTranslations } from '../i18n'
+import BaseLayout from '../layouts/BaseLayout.astro'
 
-const t = getTranslations(SITE_CONFIG.defaultLocale);
-const coreGuidelines = getCoreGuidelines(SITE_CONFIG.defaultLocale);
+const t = getTranslations(SITE_CONFIG.defaultLocale)
+const home = getHomeContent(SITE_CONFIG.defaultLocale)
+const coreGuidelines = getCoreGuidelines(SITE_CONFIG.defaultLocale)
 
-const sourceMap = new Map(OFFICIAL_SOURCES.map((source) => [source.id, source]));
-const featuredSources = OFFICIAL_SOURCES.slice(0, 6);
+const sourceMap = new Map(OFFICIAL_SOURCES.map((source) => [source.id, source]))
+const featuredSources = OFFICIAL_SOURCES.slice(0, 6)
+
+const homeUrl = new URL('/', SITE_CONFIG.url).href
+
+const homeSchemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE_CONFIG.brandName,
+    url: homeUrl,
+    inLanguage: 'es',
+    description: t.meta.defaultDescription,
+    author: {
+      '@type': 'Person',
+      name: SITE_CONFIG.author.fullName,
+      alternateName: SITE_CONFIG.author.handle,
+      sameAs: [SITE_CONFIG.author.linkedinUrl, SITE_CONFIG.author.githubUrl],
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: SITE_CONFIG.brandName,
+    url: homeUrl,
+    inLanguage: 'es',
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Any',
+    browserRequirements: 'Navegador web moderno con JavaScript',
+    isAccessibleForFree: true,
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'EUR',
+    },
+    description: t.meta.defaultDescription,
+    featureList: home.features.items.filter((item) => !item.upcoming).map((item) => item.title),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: home.faq.items.map((item) => {
+      const textAnswer =
+        item.answer ??
+        (item.terms ? item.terms.map((term) => `${term.label}: ${term.description}`).join(' ') : '')
+      return {
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: textAnswer,
+        },
+      }
+    }),
+  },
+] as const
 ---
 
-<BaseLayout title={t.meta.defaultTitle} description={t.meta.defaultDescription}>
-  <section class="hero">
+<BaseLayout
+  title={t.meta.defaultTitle}
+  description={t.meta.defaultDescription}
+  jsonLd={homeSchemas}
+>
+  <!-- 1. Hero: qué es y por qué importa -->
+  <section class="hero" aria-labelledby="hero-heading">
     <div class="container hero__inner">
       <span class="badge-accent">{t.home.badge}</span>
-      <h1 class="hero__title">{t.home.heroTitle}</h1>
+      <h1 id="hero-heading" class="hero__title">
+        {t.home.heroTitle}
+      </h1>
       <p class="hero__lead">{t.home.heroLead}</p>
 
       <div class="hero__actions">
@@ -29,14 +93,124 @@ const featuredSources = OFFICIAL_SOURCES.slice(0, 6);
         </a>
       </div>
 
-      <p class="hero__privacy">{t.home.privacyPill}</p>
+      <ul class="hero__trust" aria-label="Garantías principales">
+        {home.trustPoints.map((point) => (
+          <li class="hero__trust-item">
+            <span class="hero__trust-icon">
+              <Icon name={point.icon} size={15} />
+            </span>
+            <span>{point.label}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 
-  <section class="section">
+  <!-- 2. Cómo funciona en 4 pasos -->
+  <section class="section" aria-labelledby="steps-heading">
     <div class="container">
       <div class="section__header">
-        <h2>{t.home.guidelinesHeading}</h2>
+        <span class="section__eyebrow">{home.steps.eyebrow}</span>
+        <h2 id="steps-heading">{home.steps.heading}</h2>
+        <p>{home.steps.intro}</p>
+      </div>
+
+      <ol class="steps-grid">
+        {home.steps.items.map((step) => (
+          <li class="card step-card">
+            <div class="step-card__top">
+              <span class="icon-box">
+                <Icon name={step.icon} size={18} />
+              </span>
+              <span class="step-card__num" aria-hidden="true">
+                {step.number}
+              </span>
+            </div>
+            <h3>{step.title}</h3>
+            <p>{step.description}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- 3. Zona interactiva de análisis (zona media de la Home) -->
+  <section
+    id="analizar-cv"
+    class="section section--tinted upload-band"
+    aria-labelledby="upload-heading"
+  >
+    <div class="container container-narrow">
+      <div class="card upload-panel">
+        <span class="badge">{t.home.uploadBadge}</span>
+        <h2 id="upload-heading">{t.home.uploadHeading}</h2>
+        <p>{t.home.uploadIntro}</p>
+
+        <CvUploader client:only="react" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Qué te ofrece DoctorCV -->
+  <section class="section" aria-labelledby="features-heading">
+    <div class="container">
+      <div class="section__header">
+        <span class="section__eyebrow">{home.features.eyebrow}</span>
+        <h2 id="features-heading">{home.features.heading}</h2>
+        <p>{home.features.intro}</p>
+      </div>
+
+      <div class="features-grid">
+        {home.features.items.map((feature) => (
+          <article
+            class:list={['card', 'feature-card', { 'feature-card--upcoming': feature.upcoming }]}
+          >
+            <div class="feature-card__top">
+              <span class:list={['icon-box', { 'icon-box--subtle': feature.upcoming }]}>
+                <Icon name={feature.icon} size={18} />
+              </span>
+              {feature.badge && <span class="badge-accent">{feature.badge}</span>}
+            </div>
+            <h3>{feature.title}</h3>
+            <p>{feature.description}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Filosofía y qué nos hace diferentes -->
+  <section class="section section--tinted" aria-labelledby="philosophy-heading">
+    <div class="container">
+      <div class="section__header">
+        <span class="section__eyebrow">{home.philosophy.eyebrow}</span>
+        <h2 id="philosophy-heading">{home.philosophy.heading}</h2>
+        <p>{home.philosophy.intro}</p>
+      </div>
+
+      <div class="philosophy-grid">
+        {home.philosophy.items.map((item) => (
+          <article class="card philosophy-card">
+            <div class="philosophy-card__head">
+              <span class="icon-box">
+                <Icon name={item.icon} size={18} />
+              </span>
+              <h3>{item.title}</h3>
+            </div>
+            <p>{item.description}</p>
+            <p class="philosophy-card__contrast">{item.contrastNote}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Directrices esenciales -->
+  <section class="section" aria-labelledby="guidelines-heading">
+    <div class="container">
+      <div class="section__header">
+        <span class="section__eyebrow">Criterios de base</span>
+        <h2 id="guidelines-heading">{t.home.guidelinesHeading}</h2>
         <p>{t.home.guidelinesIntro}</p>
       </div>
 
@@ -47,8 +221,8 @@ const featuredSources = OFFICIAL_SOURCES.slice(0, 6);
             <p>{item.body}</p>
             <div class="guideline-card__sources">
               {item.sourceIds.map((id) => {
-                const source = sourceMap.get(id);
-                if (!source) return null;
+                const source = sourceMap.get(id)
+                if (!source) return null
                 return (
                   <a
                     href={`${SITE_CONFIG.routes.methodology}#fuente-${source.id}`}
@@ -56,7 +230,7 @@ const featuredSources = OFFICIAL_SOURCES.slice(0, 6);
                   >
                     {source.shortLabel}
                   </a>
-                );
+                )
               })}
             </div>
           </article>
@@ -65,22 +239,12 @@ const featuredSources = OFFICIAL_SOURCES.slice(0, 6);
     </div>
   </section>
 
-  <section id="analizar-cv" class="section upload-band">
-    <div class="container container-narrow">
-      <div class="card upload-panel">
-        <span class="badge">{t.home.uploadBadge}</span>
-        <h2>{t.home.uploadHeading}</h2>
-        <p>{t.home.uploadIntro}</p>
-
-        <CvUploader client:only="react" />
-      </div>
-    </div>
-  </section>
-
-  <section class="section">
+  <!-- 7. Fuentes oficiales -->
+  <section class="section section--tinted" aria-labelledby="sources-heading">
     <div class="container">
       <div class="section__header">
-        <h2>{t.home.sourcesHeading}</h2>
+        <span class="section__eyebrow">Rigor verificable</span>
+        <h2 id="sources-heading">{t.home.sourcesHeading}</h2>
         <p>{t.home.sourcesIntro}</p>
       </div>
 
@@ -96,6 +260,7 @@ const featuredSources = OFFICIAL_SOURCES.slice(0, 6);
                 class="source-chip__title-link"
               >
                 {source.shortLabel}
+                <span class="sr-only"> (se abre en una nueva pestaña)</span>
               </a>
             </div>
             <p>{source.summary}</p>
@@ -107,6 +272,41 @@ const featuredSources = OFFICIAL_SOURCES.slice(0, 6);
         <a href={SITE_CONFIG.routes.methodology} class="btn">
           {t.home.sourcesCta}
         </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Preguntas frecuentes -->
+  <section class="section" aria-labelledby="faq-heading">
+    <div class="container container-narrow">
+      <div class="section__header">
+        <span class="section__eyebrow">{home.faq.eyebrow}</span>
+        <h2 id="faq-heading">{home.faq.heading}</h2>
+        <p>{home.faq.intro}</p>
+      </div>
+
+      <div class="faq-list">
+        {home.faq.items.map((item) => (
+          <details class="card faq-item">
+            <summary class="faq-item__question">
+              <span>{item.question}</span>
+              <span class="faq-item__indicator" aria-hidden="true" />
+            </summary>
+            {item.answer && <p class="faq-item__answer">{item.answer}</p>}
+            {item.terms && (
+              <dl class="faq-item__terms">
+                {item.terms.map((entry) => (
+                  <div class="faq-item__term">
+                    <dt>
+                      <strong>{entry.label}:</strong>
+                    </dt>
+                    <dd>{entry.description}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </details>
+        ))}
       </div>
     </div>
   </section>
@@ -125,7 +325,7 @@ const featuredSources = OFFICIAL_SOURCES.slice(0, 6);
     flex-direction: column;
     align-items: flex-start;
     gap: var(--space-5);
-    max-width: 50rem;
+    max-width: 52rem;
     margin-inline: auto;
   }
 
@@ -136,7 +336,7 @@ const featuredSources = OFFICIAL_SOURCES.slice(0, 6);
   .hero__lead {
     font-size: var(--text-lg);
     line-height: 1.6;
-    max-width: 62ch;
+    max-width: 64ch;
   }
 
   .hero__actions {
@@ -146,27 +346,212 @@ const featuredSources = OFFICIAL_SOURCES.slice(0, 6);
     margin-block-start: var(--space-2);
   }
 
-  .hero__privacy {
+  .hero__trust {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-6);
+    margin-block-start: var(--space-2);
+    padding-block-start: var(--space-4);
+    border-block-start: 1px solid var(--border-subtle);
+    width: 100%;
+  }
+
+  .hero__trust-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
     font-size: var(--text-xs);
     color: var(--text-muted);
+  }
+
+  .hero__trust-icon {
+    display: inline-flex;
+    color: var(--color-accent);
   }
 
   .section {
     padding-block: var(--space-12);
   }
 
+  .section--tinted {
+    background-color: var(--surface-subtle);
+    border-block: 1px solid var(--border-subtle);
+  }
+
   .section__header {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     gap: var(--space-2);
     margin-block-end: var(--space-8);
-    max-width: 44rem;
+    max-width: 46rem;
+  }
+
+  .section__eyebrow {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-accent);
   }
 
   .section__footer {
     margin-block-start: var(--space-6);
   }
 
+  .icon-box {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-accent-border);
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent);
+    flex-shrink: 0;
+  }
+
+  .icon-box--subtle {
+    border-color: var(--border-strong);
+    background-color: var(--surface-subtle);
+    color: var(--text-secondary);
+  }
+
+  /* 4 pasos */
+  .steps-grid {
+    list-style: none;
+    display: grid;
+    gap: var(--space-4);
+
+    @include mq('sm') {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include mq('lg') {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .step-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+
+    h3 {
+      font-size: var(--text-base);
+    }
+
+    p {
+      font-size: var(--text-sm);
+    }
+  }
+
+  .step-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .step-card__num {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  /* Zona de subida */
+  .upload-band {
+    scroll-margin-block-start: 4.5rem;
+  }
+
+  .upload-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+
+  /* Qué te ofrece DoctorCV */
+  .features-grid {
+    display: grid;
+    gap: var(--space-4);
+
+    @include mq('sm') {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include mq('lg') {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .feature-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+
+    h3 {
+      font-size: var(--text-base);
+    }
+
+    p {
+      font-size: var(--text-sm);
+    }
+  }
+
+  .feature-card--upcoming {
+    border-style: dashed;
+    background-color: var(--surface-page);
+  }
+
+  .feature-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  /* Filosofía y qué nos hace diferentes */
+  .philosophy-grid {
+    display: grid;
+    gap: var(--space-4);
+
+    @include mq('md') {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .philosophy-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+
+    h3 {
+      font-size: var(--text-base);
+    }
+
+    p {
+      font-size: var(--text-sm);
+    }
+  }
+
+  .philosophy-card__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .philosophy-card__contrast {
+    margin-block-start: auto;
+    padding-block-start: var(--space-3);
+    border-block-start: 1px solid var(--border-subtle);
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+
+  /* Directrices esenciales */
   .guidelines-grid {
     display: grid;
     gap: var(--space-4);
@@ -207,19 +592,7 @@ const featuredSources = OFFICIAL_SOURCES.slice(0, 6);
     }
   }
 
-  .upload-band {
-    scroll-margin-block-start: 4.5rem;
-    background-color: var(--surface-subtle);
-    border-block: 1px solid var(--border-subtle);
-  }
-
-  .upload-panel {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-4);
-  }
-
+  /* Fuentes oficiales */
   .sources-preview {
     display: grid;
     gap: var(--space-4);
@@ -256,6 +629,82 @@ const featuredSources = OFFICIAL_SOURCES.slice(0, 6);
     &:hover {
       color: var(--color-accent);
       text-decoration: underline;
+    }
+  }
+
+  /* Preguntas frecuentes (FAQ) */
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .faq-item {
+    padding: 0;
+  }
+
+  .faq-item__question {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-5);
+    font-size: var(--text-base);
+    font-weight: 600;
+    color: var(--text-primary);
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:hover {
+      color: var(--color-accent);
+    }
+  }
+
+  .faq-item__indicator {
+    position: relative;
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    color: var(--text-muted);
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-start: 0;
+      width: 100%;
+      height: 1.5px;
+      background-color: currentColor;
+      transform: translateY(-50%);
+      transition: transform var(--transition-fast);
+    }
+
+    &::after {
+      transform: translateY(-50%) rotate(90deg);
+    }
+  }
+
+  .faq-item[open] .faq-item__indicator::after {
+    transform: translateY(-50%) rotate(0deg);
+  }
+
+  .faq-item__answer,
+  .faq-item__terms {
+    padding: 0 var(--space-5) var(--space-5);
+    font-size: var(--text-sm);
+    line-height: 1.65;
+
+    & .faq-item__term :where(dt, dd) {
+      display: inline;
+    }
+
+    & .faq-item__term dd {
+      margin-inline-start: 0.3rem;
     }
   }
 </style>

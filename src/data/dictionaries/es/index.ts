@@ -1,4 +1,4 @@
-import type { CvDictionary } from '../../../engine/types';
+import type { CvDictionary } from '../../../engine/types'
 
 /**
  * Diccionario lingüístico de análisis para español.
@@ -252,7 +252,7 @@ export const esCvDictionary: CvDictionary = {
       'lugar de nacimiento',
       'nacimiento:',
     ],
-    ageKeywords: ['edad:', 'edad '],
+    ageKeywords: ['edad:'],
     addressKeywords: [
       'calle ',
       'c/ ',
@@ -302,4 +302,4 @@ export const esCvDictionary: CvDictionary = {
     'dic',
   ],
   presentTerms: ['actualidad', 'actual', 'presente', 'hoy', 'vigente', 'actualmente'],
-};
+}

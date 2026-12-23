@@ -60,10 +60,20 @@
     border-color var(--transition-fast),
     background-color var(--transition-fast);
 
-  &:hover,
+  &:hover:not(.is-disabled),
   &.is-dragging {
     border-color: var(--color-accent);
     background-color: var(--color-accent-soft);
+  }
+
+  &:has(:focus-visible) {
+    @include focus-ring;
+    border-color: var(--color-accent);
+  }
+
+  &.is-disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
   }
 }
 

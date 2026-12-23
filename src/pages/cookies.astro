@@ -1,13 +1,13 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { SITE_CONFIG } from '../config/site';
-import { getLegalContent } from '../data/legal';
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { SITE_CONFIG } from '../config/site'
+import { getLegalContent } from '../data/legal'
 
-const legal = getLegalContent(SITE_CONFIG.defaultLocale);
-const page = legal.cookies;
+const legal = getLegalContent(SITE_CONFIG.defaultLocale)
+const page = legal.cookies
 ---
 
-<BaseLayout title={page.title} description={page.description}>
+<BaseLayout title={page.title} description={page.description} breadcrumbTitle={page.heading}>
   <section class="legal-page">
     <div class="container container-narrow">
       <header class="legal-page__header">
@@ -21,21 +21,24 @@ const page = legal.cookies;
         <h2>{page.storageHeading}</h2>
         <div class="storage-table-wrap">
           <table class="storage-table">
+            <caption class="sr-only">
+              Detalle del almacenamiento local técnico utilizado por la web
+            </caption>
             <thead>
               <tr>
-                <th>Clave / base</th>
-                <th>Tecnología</th>
-                <th>Finalidad</th>
-                <th>Duración</th>
-                <th>Datos personales</th>
+                <th scope="col">Clave / base</th>
+                <th scope="col">Tecnología</th>
+                <th scope="col">Finalidad</th>
+                <th scope="col">Duración</th>
+                <th scope="col">Datos personales</th>
               </tr>
             </thead>
             <tbody>
               {page.storageEntries.map((entry) => (
                 <tr>
-                  <td>
+                  <th scope="row">
                     <code>{entry.key}</code>
-                  </td>
+                  </th>
                   <td>{entry.technology}</td>
                   <td>{entry.purpose}</td>
                   <td>{entry.duration}</td>

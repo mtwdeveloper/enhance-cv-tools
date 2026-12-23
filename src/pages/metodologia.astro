@@ -1,15 +1,19 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { SITE_CONFIG } from '../config/site';
-import { getTranslations } from '../i18n';
-import { OFFICIAL_SOURCES, SOURCE_CATEGORY_LABELS_ES, type SourceCategory } from '../data/sources';
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { SITE_CONFIG } from '../config/site'
+import { getTranslations } from '../i18n'
+import { OFFICIAL_SOURCES, SOURCE_CATEGORY_LABELS_ES, type SourceCategory } from '../data/sources'
 
-const t = getTranslations(SITE_CONFIG.defaultLocale);
+const t = getTranslations(SITE_CONFIG.defaultLocale)
 
-const categories = Object.keys(SOURCE_CATEGORY_LABELS_ES) as SourceCategory[];
+const categories = Object.keys(SOURCE_CATEGORY_LABELS_ES) as SourceCategory[]
 ---
 
-<BaseLayout title={t.meta.methodologyTitle} description={t.meta.methodologyDescription}>
+<BaseLayout
+  title={t.meta.methodologyTitle}
+  description={t.meta.methodologyDescription}
+  breadcrumbTitle={t.nav.methodology}
+>
   <section class="page-section">
     <div class="container container-narrow">
       <header class="page-header">
@@ -18,8 +22,8 @@ const categories = Object.keys(SOURCE_CATEGORY_LABELS_ES) as SourceCategory[];
         <p>{t.methodology.intro}</p>
       </header>
 
-      <aside class="card commitment-card">
-        <h2>{t.methodology.commitmentTitle}</h2>
+      <aside class="card commitment-card" aria-labelledby="compromiso-editorial">
+        <h2 id="compromiso-editorial">{t.methodology.commitmentTitle}</h2>
         <p>{t.methodology.commitmentBody}</p>
       </aside>
 
@@ -27,10 +31,11 @@ const categories = Object.keys(SOURCE_CATEGORY_LABELS_ES) as SourceCategory[];
 
       <div class="source-groups">
         {categories.map((category) => {
-          const items = OFFICIAL_SOURCES.filter((s) => s.category === category);
+          const items = OFFICIAL_SOURCES.filter((s) => s.category === category)
+          const categoryHeadingId = `cat-${category}`
           return (
-            <section class="source-group">
-              <h3>{SOURCE_CATEGORY_LABELS_ES[category]}</h3>
+            <section class="source-group" aria-labelledby={categoryHeadingId}>
+              <h3 id={categoryHeadingId}>{SOURCE_CATEGORY_LABELS_ES[category]}</h3>
               <div class="source-list">
                 {items.map((source) => (
                   <article id={`fuente-${source.id}`} class="card source-item">
@@ -47,12 +52,15 @@ const categories = Object.keys(SOURCE_CATEGORY_LABELS_ES) as SourceCategory[];
                       class="source-item__link"
                     >
                       Consultar fuente oficial
+                      <span class="sr-only">
+                        : {source.shortLabel} (se abre en una nueva pestaña)
+                      </span>
                     </a>
                   </article>
                 ))}
               </div>
             </section>
-          );
+          )
         })}
       </div>
 
@@ -73,6 +81,7 @@ const categories = Object.keys(SOURCE_CATEGORY_LABELS_ES) as SourceCategory[];
                 class="badge responsible-link"
               >
                 {t.methodology.responsible.linkedinLabel}
+                <span class="sr-only"> (se abre en una nueva pestaña)</span>
               </a>
               <a
                 href={SITE_CONFIG.author.githubUrl}
@@ -81,6 +90,7 @@ const categories = Object.keys(SOURCE_CATEGORY_LABELS_ES) as SourceCategory[];
                 class="badge responsible-link"
               >
                 {t.methodology.responsible.githubLabel}
+                <span class="sr-only"> (se abre en una nueva pestaña)</span>
               </a>
             </div>
           </article>

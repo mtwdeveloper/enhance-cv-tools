@@ -42,8 +42,8 @@ procesa todo directamente en tu navegador:
   * Acceso directo desde el menu superior ("Mis CVs") sin volver a subir
     tus archivos.
   * Almacenamiento local persistente en IndexedDB (sin caducidad
-    automatica, con botones para renombrar, descargar PDF/DOCX, eliminar
-    un CV concreto o borrar todos).
+    automatica, con botones para reevaluar con las reglas actuales,
+    renombrar, descargar PDF/DOCX, eliminar un CV concreto o borrar todos).
   * Boton "Nuevo analisis" que despliega el cargador de PDF/DOCX/texto
     en la misma pagina.
   * Filtros combinables por prioridad y por tarjeta de dimension.
@@ -61,8 +61,14 @@ procesa todo directamente en tu navegador:
     navegador, mostrando coseno bruto calibrado para evitar falsos 100%).
     No sustituye la revision de requisitos concretos ESCO; los datos de
     tu CV nunca abandonan tu dispositivo.
-- Privacidad y legalidad:
+- Privacidad, PWA y legalidad:
   * 0 cookies propias ni de terceros.
+  * PWA instalable y 100% offline: incluye manifest.webmanifest, iconos
+    PNG y Service Worker generado en build (deploy/generate-sw-precache.mjs)
+    para funcionar incluso en modo avion.
+  * SEO, Open Graph, Schema.org y descubrimiento IA: canonical, Open Graph
+    y Twitter Cards (public/og-image.png), JSON-LD (WebSite, WebApplication,
+    FAQPage, BreadcrumbList), /robots.txt, /sitemap.xml y /llms.txt.
   * Paginas legales adaptadas para Espana: /aviso-legal, /privacidad y
     /cookies.
   * Selector claro/oscuro (sin blanco puro en modo claro; identidad en
@@ -87,21 +93,24 @@ STACK TECNICO
 ESTRUCTURA PRINCIPAL
 --------------------
 
-deploy/           Configuraciones Traefik/Nginx, calculo CSP y guia de VPS
+deploy/           Configuraciones Traefik/Nginx, CSP, SW PWA y guia VPS
+public/icons/     Iconos PNG PWA (192, 512, maskable y apple-touch-icon)
 public/workers/   pdf.worker.min.mjs servido en local (sin CDNs)
-public/           favicon.svg, theme-init.js, theme-toggle.js
-src/components/   Componentes Astro (Header, Footer) y React (CvUploader,
-                  ReportView + SCSS)
+public/           favicon.svg, og-image.png, manifest.webmanifest,
+                  theme-init.js, theme-toggle.js, mobile-menu.js,
+                  sw-register.js
+src/components/   Componentes Astro (Header, Footer, Icon) y React
+                  (CvUploader, ReportView + SCSS)
 src/config/       Marca, autor y rutas centralizadas (site.ts)
-src/data/         Diccionarios ES, taxonomia ESCO, directrices, textos
-                  legales y catalogo de fuentes oficiales
+src/data/         Diccionarios ES, taxonomia ESCO, contenido de Home,
+                  directrices, textos legales y catalogo oficial
 src/engine/       Extractor PDF/DOCX, reglas deterministas, matching ESCO,
                   Web Worker de embeddings, almacenamiento IndexedDB,
                   exportadores PDF/DOCX y tests
 src/i18n/         Diccionarios tipados (es activo; listo para en)
 src/layouts/      BaseLayout.astro
 src/pages/        /, /informe, /metodologia, /aviso-legal, /privacidad,
-                  /cookies
+                  /cookies, /robots.txt, /sitemap.xml, /llms.txt
 src/styles/       SCSS modular (layers, reset, tokens, themes, mixins, main)
 
 

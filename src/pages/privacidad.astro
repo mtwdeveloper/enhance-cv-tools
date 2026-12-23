@@ -1,15 +1,15 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { SITE_CONFIG } from '../config/site';
-import { getTranslations } from '../i18n';
-import { getLegalContent } from '../data/legal';
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { SITE_CONFIG } from '../config/site'
+import { getTranslations } from '../i18n'
+import { getLegalContent } from '../data/legal'
 
-const t = getTranslations(SITE_CONFIG.defaultLocale);
-const legal = getLegalContent(SITE_CONFIG.defaultLocale);
-const page = legal.privacy;
+const t = getTranslations(SITE_CONFIG.defaultLocale)
+const legal = getLegalContent(SITE_CONFIG.defaultLocale)
+const page = legal.privacy
 ---
 
-<BaseLayout title={page.title} description={page.description}>
+<BaseLayout title={page.title} description={page.description} breadcrumbTitle={t.nav.privacy}>
   <section class="legal-page">
     <div class="container container-narrow">
       <header class="legal-page__header">

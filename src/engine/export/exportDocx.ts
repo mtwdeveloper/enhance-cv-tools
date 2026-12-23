@@ -1,71 +1,71 @@
-import { SITE_CONFIG } from '../../config/site';
-import { getSourceById } from '../../data/sources';
-import type { AuditDimension, AuditReport, RuleSeverity } from '../types';
+import { SITE_CONFIG } from '../../config/site'
+import { getSourceById } from '../../data/sources'
+import type { AuditDimension, AuditReport, RuleSeverity } from '../types'
 
 const SEVERITY_LABELS: Record<RuleSeverity, string> = {
   critical: 'Prioridad crítica',
   recommended: 'Recomendación de mejora',
   good: 'Punto fuerte',
-};
+}
 
 const DIMENSION_LABELS: Record<AuditDimension, string> = {
   privacy: 'Privacidad y RGPD',
   structure: 'Estructura y contacto',
   impact: 'Impacto y redacción',
   ats: 'Legibilidad técnica (ATS)',
-};
+}
 
 const SEVERITY_HEX: Record<RuleSeverity, string> = {
   critical: 'A62626',
   recommended: '9A5B08',
   good: '156D39',
-};
+}
 
 function formatDateEs(iso: string): string {
   try {
     return new Intl.DateTimeFormat('es-ES', {
       dateStyle: 'long',
       timeStyle: 'short',
-    }).format(new Date(iso));
+    }).format(new Date(iso))
   } catch {
-    return iso;
+    return iso
   }
 }
 
 function buildFileName(createdAt: string): string {
-  const datePart = createdAt.slice(0, 10).replace(/[^0-9-]/g, '') || 'informe';
-  return `${SITE_CONFIG.brandSlug}-informe-${datePart}.docx`;
+  const datePart = createdAt.slice(0, 10).replace(/[^0-9-]/g, '') || 'informe'
+  return `${SITE_CONFIG.brandSlug}-informe-${datePart}.docx`
 }
 
 function collectCitedSources(report: AuditReport) {
-  const seen = new Set<string>();
+  const seen = new Set<string>()
   const list: Array<{
-    id: string;
-    shortLabel: string;
-    organization: string;
-    title: string;
-    url: string;
-  }> = [];
+    id: string
+    shortLabel: string
+    organization: string
+    title: string
+    url: string
+  }> = []
   for (const finding of report.findings) {
     for (const id of finding.sourceIds) {
-      if (seen.has(id)) continue;
-      seen.add(id);
-      const source = getSourceById(id);
-      if (source) list.push(source);
+      if (seen.has(id)) continue
+      seen.add(id)
+      const source = getSourceById(id)
+      if (source) list.push(source)
     }
   }
-  return list;
+  return list
 }
 
 function triggerBlobDownload(blob: Blob, fileName: string): void {
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = fileName;
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = fileName
+  document.body.appendChild(anchor)
+  anchor.click()
+  anchor.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 /**
@@ -74,7 +74,7 @@ function triggerBlobDownload(blob: Blob, fileName: string): void {
  */
 export async function exportReportToDocx(report: AuditReport): Promise<void> {
   const { Document, ExternalHyperlink, HeadingLevel, Packer, Paragraph, TextRun } =
-    await import('docx');
+    await import('docx')
 
   const children: InstanceType<typeof Paragraph>[] = [
     new Paragraph({
@@ -124,7 +124,7 @@ export async function exportReportToDocx(report: AuditReport): Promise<void> {
       heading: HeadingLevel.HEADING_1,
       children: [new TextRun({ text: 'Puntuación por dimensión', color: '181A1F' })],
     }),
-  ];
+  ]
 
   for (const dim of report.dimensions) {
     children.push(
@@ -135,7 +135,7 @@ export async function exportReportToDocx(report: AuditReport): Promise<void> {
           new TextRun({ text: dim.summary, color: '4E535E' }),
         ],
       })
-    );
+    )
   }
 
   children.push(
@@ -144,11 +144,11 @@ export async function exportReportToDocx(report: AuditReport): Promise<void> {
       spacing: { before: 280 },
       children: [new TextRun({ text: 'Hallazgos y recomendaciones', color: '181A1F' })],
     })
-  );
+  )
 
   for (const finding of report.findings) {
     const pointsLabel =
-      finding.pointsLost && finding.pointsLost > 0 ? ` (-${finding.pointsLost} pts)` : '';
+      finding.pointsLost && finding.pointsLost > 0 ? ` (-${finding.pointsLost} pts)` : ''
     children.push(
       new Paragraph({
         heading: HeadingLevel.HEADING_2,
@@ -173,7 +173,7 @@ export async function exportReportToDocx(report: AuditReport): Promise<void> {
           new TextRun({ text: finding.recommendation }),
         ],
       })
-    );
+    )
 
     if (finding.evidence && finding.evidence.length > 0) {
       children.push(
@@ -187,20 +187,20 @@ export async function exportReportToDocx(report: AuditReport): Promise<void> {
             }),
           ],
         })
-      );
+      )
     }
 
     const findingSources = finding.sourceIds
       .map((id) => getSourceById(id))
-      .filter((s): s is NonNullable<typeof s> => Boolean(s));
+      .filter((s): s is NonNullable<typeof s> => Boolean(s))
 
     if (findingSources.length > 0) {
       const linkRuns: Array<InstanceType<typeof TextRun> | InstanceType<typeof ExternalHyperlink>> =
-        [new TextRun({ text: 'Fuentes oficiales: ', color: '4E535E', size: 18 })];
+        [new TextRun({ text: 'Fuentes oficiales: ', color: '4E535E', size: 18 })]
 
       findingSources.forEach((source, index) => {
         if (index > 0) {
-          linkRuns.push(new TextRun({ text: '  ·  ', color: '6C727F', size: 18 }));
+          linkRuns.push(new TextRun({ text: '  ·  ', color: '6C727F', size: 18 }))
         }
         linkRuns.push(
           new ExternalHyperlink({
@@ -214,15 +214,15 @@ export async function exportReportToDocx(report: AuditReport): Promise<void> {
               }),
             ],
           })
-        );
-      });
+        )
+      })
 
       children.push(
         new Paragraph({
           spacing: { after: 140 },
           children: linkRuns,
         })
-      );
+      )
     }
   }
 
@@ -232,7 +232,7 @@ export async function exportReportToDocx(report: AuditReport): Promise<void> {
       ? report.jobMatches
       : report.jobMatch
         ? [report.jobMatch]
-        : [];
+        : []
 
   if (matches.length > 0) {
     children.push(
@@ -241,10 +241,10 @@ export async function exportReportToDocx(report: AuditReport): Promise<void> {
         spacing: { before: 280, after: 120 },
         children: [new TextRun({ text: 'Compatibilidad con ofertas de empleo', color: '181A1F' })],
       })
-    );
+    )
 
     matches.forEach((match, index) => {
-      const heading = match.jobTitle || `Oferta #${matches.length - index}`;
+      const heading = match.jobTitle || `Oferta #${matches.length - index}`
       children.push(
         new Paragraph({
           heading: HeadingLevel.HEADING_2,
@@ -264,13 +264,13 @@ export async function exportReportToDocx(report: AuditReport): Promise<void> {
             }),
           ],
         })
-      );
+      )
 
       if (match.semanticScore !== undefined) {
         const cosinePart =
           match.semanticRawCosine !== undefined
             ? `, coseno ${match.semanticRawCosine.toFixed(2)}`
-            : '';
+            : ''
         children.push(
           new Paragraph({
             spacing: { after: 60 },
@@ -281,7 +281,7 @@ export async function exportReportToDocx(report: AuditReport): Promise<void> {
               }),
             ],
           })
-        );
+        )
       }
 
       if (match.escoMatched.length > 0) {
@@ -293,7 +293,7 @@ export async function exportReportToDocx(report: AuditReport): Promise<void> {
               new TextRun({ text: match.escoMatched.join(', ') }),
             ],
           })
-        );
+        )
       }
 
       if (match.escoMissing.length > 0) {
@@ -305,13 +305,13 @@ export async function exportReportToDocx(report: AuditReport): Promise<void> {
               new TextRun({ text: match.escoMissing.join(', ') }),
             ],
           })
-        );
+        )
       }
-    });
+    })
   }
 
   // Anexo con todas las fuentes citadas y sus enlaces directos
-  const citedSources = collectCitedSources(report);
+  const citedSources = collectCitedSources(report)
   if (citedSources.length > 0) {
     children.push(
       new Paragraph({
@@ -319,7 +319,7 @@ export async function exportReportToDocx(report: AuditReport): Promise<void> {
         spacing: { before: 280, after: 120 },
         children: [new TextRun({ text: 'Fuentes oficiales citadas', color: '181A1F' })],
       })
-    );
+    )
 
     for (const source of citedSources) {
       children.push(
@@ -350,7 +350,7 @@ export async function exportReportToDocx(report: AuditReport): Promise<void> {
             }),
           ],
         })
-      );
+      )
     }
   }
 
@@ -358,8 +358,8 @@ export async function exportReportToDocx(report: AuditReport): Promise<void> {
     creator: SITE_CONFIG.brandName,
     title: `${SITE_CONFIG.brandName} — Informe de análisis de CV`,
     sections: [{ children }],
-  });
+  })
 
-  const blob = await Packer.toBlob(doc);
-  triggerBlobDownload(blob, buildFileName(report.createdAt));
+  const blob = await Packer.toBlob(doc)
+  triggerBlobDownload(blob, buildFileName(report.createdAt))
 }

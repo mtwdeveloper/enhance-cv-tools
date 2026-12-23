@@ -1,52 +1,53 @@
-import { useEffect, useId, useRef, useState } from 'react';
-import { SITE_CONFIG } from '../../config/site';
-import { getSourceById } from '../../data/sources';
-import { exportReportToDocx } from '../../engine/export/exportDocx';
-import { exportReportToPdf } from '../../engine/export/exportPdf';
-import { matchJobWithEsco } from '../../engine/matching/matchJob';
+import { useEffect, useId, useRef, useState } from 'react'
+import { SITE_CONFIG } from '../../config/site'
+import { getSourceById } from '../../data/sources'
+import { reevaluateReport } from '../../engine/analyzeCv'
+import { exportReportToDocx } from '../../engine/export/exportDocx'
+import { exportReportToPdf } from '../../engine/export/exportPdf'
+import { matchJobWithEsco } from '../../engine/matching/matchJob'
 import {
   clearAllLocalReports,
   deleteLocalReport,
   getReportMatches,
   listLocalReports,
   saveLocalReport,
-} from '../../engine/storage/localReport';
+} from '../../engine/storage/localReport'
 import type {
   AuditDimension,
   AuditReport,
   InputSourceType,
   JobMatchResult,
   RuleSeverity,
-} from '../../engine/types';
-import CvUploader from './CvUploader';
-import './ReportView.scss';
+} from '../../engine/types'
+import CvUploader from './CvUploader'
+import './ReportView.scss'
 
-type FilterMode = 'all' | RuleSeverity;
-type DimensionFilter = 'all' | AuditDimension;
+type FilterMode = 'all' | RuleSeverity
+type DimensionFilter = 'all' | AuditDimension
 
 const SEVERITY_LABEL: Record<RuleSeverity, string> = {
   critical: 'Crítico',
   recommended: 'Recomendado',
   good: 'Buen trabajo',
-};
+}
 
 const DIMENSION_LABEL: Record<AuditDimension, string> = {
   privacy: 'Privacidad y RGPD',
   structure: 'Estructura y contacto',
   impact: 'Impacto y redacción',
   ats: 'Legibilidad técnica (ATS)',
-};
+}
 
 const SOURCE_TYPE_LABEL: Record<InputSourceType, string> = {
   pdf: 'PDF',
   docx: 'DOCX',
   text: 'Texto',
-};
+}
 
 function scoreTone(score: number): 'ok' | 'warn' | 'critical' {
-  if (score >= 80) return 'ok';
-  if (score >= 55) return 'warn';
-  return 'critical';
+  if (score >= 80) return 'ok'
+  if (score >= 55) return 'warn'
+  return 'critical'
 }
 
 function formatDateEs(iso: string): string {
@@ -54,105 +55,109 @@ function formatDateEs(iso: string): string {
     return new Intl.DateTimeFormat('es-ES', {
       dateStyle: 'medium',
       timeStyle: 'short',
-    }).format(new Date(iso));
+    }).format(new Date(iso))
   } catch {
-    return iso;
+    return iso
   }
 }
 
 function reportDisplayName(report: AuditReport): string {
-  if (report.label && report.label.trim().length > 0) return report.label.trim();
-  if (report.fileName && report.fileName.trim().length > 0) return report.fileName.trim();
-  return `CV (${SOURCE_TYPE_LABEL[report.sourceType]})`;
+  if (report.label && report.label.trim().length > 0) return report.label.trim()
+  if (report.fileName && report.fileName.trim().length > 0) return report.fileName.trim()
+  return `CV (${SOURCE_TYPE_LABEL[report.sourceType]})`
 }
 
 export default function ReportView() {
-  const [reports, setReports] = useState<AuditReport[]>([]);
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [showNewUploader, setShowNewUploader] = useState(false);
+  const [reports, setReports] = useState<AuditReport[]>([])
+  const [activeId, setActiveId] = useState<string | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+  const [showNewUploader, setShowNewUploader] = useState(false)
 
-  const [filter, setFilter] = useState<FilterMode>('all');
-  const [dimensionFilter, setDimensionFilter] = useState<DimensionFilter>('all');
+  const [filter, setFilter] = useState<FilterMode>('all')
+  const [dimensionFilter, setDimensionFilter] = useState<DimensionFilter>('all')
 
-  const [exportingKey, setExportingKey] = useState<string | null>(null);
-  const [exportError, setExportError] = useState<string | null>(null);
+  const [exportingKey, setExportingKey] = useState<string | null>(null)
+  const [exportError, setExportError] = useState<string | null>(null)
+  const [reevaluateNotice, setReevaluateNotice] = useState<string | null>(null)
 
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
-  const [confirmClearAll, setConfirmClearAll] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
+  const [confirmClearAll, setConfirmClearAll] = useState(false)
 
-  const [editingLabelId, setEditingLabelId] = useState<string | null>(null);
-  const [labelDraft, setLabelDraft] = useState('');
+  const [editingLabelId, setEditingLabelId] = useState<string | null>(null)
+  const [labelDraft, setLabelDraft] = useState('')
 
-  const [jobTitleDraft, setJobTitleDraft] = useState('');
-  const [jobDraft, setJobDraft] = useState('');
+  const [jobTitleDraft, setJobTitleDraft] = useState('')
+  const [jobDraft, setJobDraft] = useState('')
 
-  const [activeAiMatchId, setActiveAiMatchId] = useState<string | null>(null);
-  const [aiStatus, setAiStatus] = useState<'idle' | 'loading' | 'running' | 'error'>('idle');
-  const [aiProgress, setAiProgress] = useState(0);
-  const [aiMessage, setAiMessage] = useState<string | null>(null);
+  const [activeAiMatchId, setActiveAiMatchId] = useState<string | null>(null)
+  const [aiStatus, setAiStatus] = useState<'idle' | 'loading' | 'running' | 'error'>('idle')
+  const [aiProgress, setAiProgress] = useState(0)
+  const [aiMessage, setAiMessage] = useState<string | null>(null)
 
-  const workerRef = useRef<Worker | null>(null);
-  const jobTitleId = useId();
-  const jobTextareaId = useId();
+  const workerRef = useRef<Worker | null>(null)
+  const uploaderPanelId = useId()
+  const dimensionsHeadingId = useId()
+  const findingsHeadingId = useId()
+  const jobTitleId = useId()
+  const jobTextareaId = useId()
 
   useEffect(() => {
-    let active = true;
-    const params = new URLSearchParams(window.location.search);
-    const requestedId = params.get('id');
+    let active = true
+    const params = new URLSearchParams(window.location.search)
+    const requestedId = params.get('id')
 
     listLocalReports()
       .then((all) => {
-        if (!active) return;
-        setReports(all);
+        if (!active) return
+        setReports(all)
         if (all.length === 0) {
-          setActiveId(null);
-          return;
+          setActiveId(null)
+          return
         }
-        const byParam = requestedId ? all.find((item) => item.id === requestedId) : undefined;
-        let fallbackId = all[0].id;
+        const byParam = requestedId ? all.find((item) => item.id === requestedId) : undefined
+        let fallbackId = all[0].id
         if (!byParam) {
           try {
-            const last = localStorage.getItem('doctorcv-last-report-id');
+            const last = localStorage.getItem('doctorcv-last-report-id')
             if (last && all.some((item) => item.id === last)) {
-              fallbackId = last;
+              fallbackId = last
             }
           } catch {
             // Ignorar si localStorage está bloqueado
           }
         }
-        setActiveId(byParam ? byParam.id : fallbackId);
+        setActiveId(byParam ? byParam.id : fallbackId)
       })
       .catch(() => {
-        if (!active) return;
-        setReports([]);
-        setActiveId(null);
+        if (!active) return
+        setReports([])
+        setActiveId(null)
       })
       .finally(() => {
-        if (active) setIsLoading(false);
-      });
+        if (active) setIsLoading(false)
+      })
 
     return () => {
-      active = false;
-      workerRef.current?.terminate();
-      workerRef.current = null;
-    };
-  }, []);
+      active = false
+      workerRef.current?.terminate()
+      workerRef.current = null
+    }
+  }, [])
 
-  const report = reports.find((item) => item.id === activeId) ?? null;
+  const report = reports.find((item) => item.id === activeId) ?? null
 
   function selectReport(id: string): void {
-    workerRef.current?.terminate();
-    workerRef.current = null;
-    setActiveAiMatchId(null);
-    setAiStatus('idle');
-    setAiMessage(null);
-    setActiveId(id);
-    setFilter('all');
-    setDimensionFilter('all');
-    setConfirmDeleteId(null);
+    workerRef.current?.terminate()
+    workerRef.current = null
+    setActiveAiMatchId(null)
+    setAiStatus('idle')
+    setAiMessage(null)
+    setActiveId(id)
+    setFilter('all')
+    setDimensionFilter('all')
+    setConfirmDeleteId(null)
     try {
-      localStorage.setItem('doctorcv-last-report-id', id);
+      localStorage.setItem('doctorcv-last-report-id', id)
     } catch {
       // Ignorar si localStorage no está disponible
     }
@@ -161,150 +166,166 @@ export default function ReportView() {
         null,
         '',
         `${SITE_CONFIG.routes.report}?id=${encodeURIComponent(id)}`
-      );
+      )
     }
   }
 
   async function persistReportUpdate(updated: AuditReport): Promise<void> {
     setReports((current) => {
-      const exists = current.some((item) => item.id === updated.id);
+      const exists = current.some((item) => item.id === updated.id)
       return exists
         ? current.map((item) => (item.id === updated.id ? updated : item))
-        : [updated, ...current];
-    });
-    await saveLocalReport(updated);
+        : [updated, ...current]
+    })
+    await saveLocalReport(updated)
   }
 
   function handleReportCreated(newReport: AuditReport): void {
-    setReports((current) => [newReport, ...current.filter((item) => item.id !== newReport.id)]);
-    setShowNewUploader(false);
-    selectReport(newReport.id);
+    setReports((current) => [newReport, ...current.filter((item) => item.id !== newReport.id)])
+    setShowNewUploader(false)
+    selectReport(newReport.id)
   }
 
   async function handleExportPdf(target: AuditReport): Promise<void> {
-    setExportError(null);
-    setExportingKey(`pdf-${target.id}`);
+    setExportError(null)
+    setExportingKey(`pdf-${target.id}`)
     try {
-      await exportReportToPdf(target);
+      await exportReportToPdf(target)
     } catch {
-      setExportError('No se pudo generar el PDF en local. Inténtalo de nuevo.');
+      setExportError('No se pudo generar el PDF en local. Inténtalo de nuevo.')
     } finally {
-      setExportingKey(null);
+      setExportingKey(null)
     }
   }
 
   async function handleExportDocx(target: AuditReport): Promise<void> {
-    setExportError(null);
-    setExportingKey(`docx-${target.id}`);
+    setExportError(null)
+    setExportingKey(`docx-${target.id}`)
     try {
-      await exportReportToDocx(target);
+      await exportReportToDocx(target)
     } catch {
-      setExportError('No se pudo generar el documento editable (.docx). Inténtalo de nuevo.');
+      setExportError('No se pudo generar el documento editable (.docx). Inténtalo de nuevo.')
     } finally {
-      setExportingKey(null);
+      setExportingKey(null)
+    }
+  }
+
+  async function handleReevaluateReport(target: AuditReport): Promise<void> {
+    setExportError(null)
+    const updated = reevaluateReport(target)
+    await persistReportUpdate(updated)
+    const name = reportDisplayName(target)
+    if (updated.overallScore !== target.overallScore) {
+      setReevaluateNotice(
+        `Informe de «${name}» reevaluado con las reglas actuales (${target.overallScore} → ${updated.overallScore}/100).`
+      )
+    } else {
+      setReevaluateNotice(
+        `Informe de «${name}» reevaluado con las reglas actuales (sin cambios en la puntuación: ${updated.overallScore}/100).`
+      )
     }
   }
 
   async function handleDeleteReport(id: string): Promise<void> {
-    await deleteLocalReport(id);
-    setConfirmDeleteId(null);
+    await deleteLocalReport(id)
+    setConfirmDeleteId(null)
     setReports((current) => {
-      const next = current.filter((item) => item.id !== id);
+      const next = current.filter((item) => item.id !== id)
       if (activeId === id) {
-        const nextActive = next[0]?.id ?? null;
-        setActiveId(nextActive);
+        const nextActive = next[0]?.id ?? null
+        setActiveId(nextActive)
         if (window.history.replaceState) {
           const nextUrl = nextActive
             ? `${SITE_CONFIG.routes.report}?id=${encodeURIComponent(nextActive)}`
-            : SITE_CONFIG.routes.report;
-          window.history.replaceState(null, '', nextUrl);
+            : SITE_CONFIG.routes.report
+          window.history.replaceState(null, '', nextUrl)
         }
       }
-      return next;
-    });
+      return next
+    })
   }
 
   async function handleClearAllReports(): Promise<void> {
-    await clearAllLocalReports();
-    setReports([]);
-    setActiveId(null);
-    setConfirmClearAll(false);
+    await clearAllLocalReports()
+    setReports([])
+    setActiveId(null)
+    setConfirmClearAll(false)
     if (window.history.replaceState) {
-      window.history.replaceState(null, '', SITE_CONFIG.routes.report);
+      window.history.replaceState(null, '', SITE_CONFIG.routes.report)
     }
   }
 
   function startEditingLabel(target: AuditReport): void {
-    setEditingLabelId(target.id);
-    setLabelDraft(reportDisplayName(target));
+    setEditingLabelId(target.id)
+    setLabelDraft(reportDisplayName(target))
   }
 
   async function saveEditingLabel(target: AuditReport): Promise<void> {
-    const clean = labelDraft.trim();
-    setEditingLabelId(null);
-    if (!clean) return;
-    await persistReportUpdate({ ...target, label: clean.slice(0, 80) });
+    const clean = labelDraft.trim()
+    setEditingLabelId(null)
+    if (!clean) return
+    await persistReportUpdate({ ...target, label: clean.slice(0, 80) })
   }
 
   async function handleAddJobMatch(): Promise<void> {
-    if (!report) return;
-    const trimmed = jobDraft.trim();
-    if (trimmed.length < 20) return;
+    if (!report) return
+    const trimmed = jobDraft.trim()
+    if (trimmed.length < 20) return
 
     const newMatch = matchJobWithEsco(report.extractedText, trimmed, report.locale, {
       jobTitle: jobTitleDraft,
-    });
-    const currentMatches = getReportMatches(report);
+    })
+    const currentMatches = getReportMatches(report)
     const updated: AuditReport = {
       ...report,
       jobMatches: [newMatch, ...currentMatches],
       jobMatch: undefined,
-    };
+    }
 
-    setJobTitleDraft('');
-    setJobDraft('');
-    await persistReportUpdate(updated);
+    setJobTitleDraft('')
+    setJobDraft('')
+    await persistReportUpdate(updated)
   }
 
   async function handleRecalculateMatch(match: JobMatchResult): Promise<void> {
-    if (!report) return;
+    if (!report) return
     const recomputed = matchJobWithEsco(report.extractedText, match.jobDescription, report.locale, {
       id: match.id,
       jobTitle: match.jobTitle,
-    });
+    })
     const nextMatches = getReportMatches(report).map((item) =>
       item.id === match.id ? recomputed : item
-    );
-    await persistReportUpdate({ ...report, jobMatches: nextMatches, jobMatch: undefined });
+    )
+    await persistReportUpdate({ ...report, jobMatches: nextMatches, jobMatch: undefined })
   }
 
   async function handleDeleteMatch(matchId: string): Promise<void> {
-    if (!report) return;
+    if (!report) return
     if (activeAiMatchId === matchId) {
-      workerRef.current?.terminate();
-      workerRef.current = null;
-      setActiveAiMatchId(null);
-      setAiStatus('idle');
-      setAiMessage(null);
+      workerRef.current?.terminate()
+      workerRef.current = null
+      setActiveAiMatchId(null)
+      setAiStatus('idle')
+      setAiMessage(null)
     }
-    const nextMatches = getReportMatches(report).filter((item) => item.id !== matchId);
-    await persistReportUpdate({ ...report, jobMatches: nextMatches, jobMatch: undefined });
+    const nextMatches = getReportMatches(report).filter((item) => item.id !== matchId)
+    await persistReportUpdate({ ...report, jobMatches: nextMatches, jobMatch: undefined })
   }
 
   function handleRunSemanticAi(match: JobMatchResult): void {
-    if (!report) return;
-    const reportId = report.id;
-    workerRef.current?.terminate();
-    setActiveAiMatchId(match.id);
-    setAiStatus('loading');
-    setAiProgress(0);
-    setAiMessage('Preparando modelo multilingüe local...');
+    if (!report) return
+    const reportId = report.id
+    workerRef.current?.terminate()
+    setActiveAiMatchId(match.id)
+    setAiStatus('loading')
+    setAiProgress(0)
+    setAiMessage('Preparando modelo multilingüe local...')
 
     try {
       const worker = new Worker(new URL('../../engine/ai/embeddingWorker.ts', import.meta.url), {
         type: 'module',
-      });
-      workerRef.current = worker;
+      })
+      workerRef.current = worker
 
       worker.onmessage = (
         event: MessageEvent<
@@ -314,23 +335,23 @@ export default function ReportView() {
           | { type: 'error'; message: string }
         >
       ) => {
-        const msg = event.data;
+        const msg = event.data
         if (msg.type === 'progress') {
-          setAiStatus('loading');
-          setAiProgress(msg.progress);
+          setAiStatus('loading')
+          setAiProgress(msg.progress)
           setAiMessage(
             msg.progress > 0
               ? `Descargando modelo local (${msg.progress}%)... solo la primera vez.`
               : 'Descargando modelo multilingüe local...'
-          );
+          )
         } else if (msg.type === 'ready') {
-          setAiStatus('running');
-          setAiProgress(100);
-          setAiMessage('Calculando afinidad temática en tu navegador...');
+          setAiStatus('running')
+          setAiProgress(100)
+          setAiMessage('Calculando afinidad temática en tu navegador...')
         } else if (msg.type === 'result') {
           setReports((current) => {
             const next = current.map((item) => {
-              if (item.id !== reportId) return item;
+              if (item.id !== reportId) return item
               const updatedMatches = getReportMatches(item).map((m) =>
                 m.id === match.id
                   ? {
@@ -341,47 +362,47 @@ export default function ReportView() {
                       computedAt: new Date().toISOString(),
                     }
                   : m
-              );
+              )
               const updatedItem: AuditReport = {
                 ...item,
                 jobMatches: updatedMatches,
                 jobMatch: undefined,
-              };
-              void saveLocalReport(updatedItem);
-              return updatedItem;
-            });
-            return next;
-          });
-          setAiStatus('idle');
-          setAiMessage(null);
-          setActiveAiMatchId(null);
-          worker.terminate();
-          workerRef.current = null;
+              }
+              void saveLocalReport(updatedItem)
+              return updatedItem
+            })
+            return next
+          })
+          setAiStatus('idle')
+          setAiMessage(null)
+          setActiveAiMatchId(null)
+          worker.terminate()
+          workerRef.current = null
         } else if (msg.type === 'error') {
-          setAiStatus('error');
-          setAiMessage(msg.message);
-          worker.terminate();
-          workerRef.current = null;
+          setAiStatus('error')
+          setAiMessage(msg.message)
+          worker.terminate()
+          workerRef.current = null
         }
-      };
+      }
 
       worker.onerror = () => {
-        setAiStatus('error');
+        setAiStatus('error')
         setAiMessage(
           'No se pudo iniciar el Web Worker de IA local. El matching ESCO sigue funcionando al 100%.'
-        );
-        worker.terminate();
-        workerRef.current = null;
-      };
+        )
+        worker.terminate()
+        workerRef.current = null
+      }
 
       worker.postMessage({
         type: 'compare',
         cvText: report.extractedText,
         jobText: match.jobDescription,
-      });
+      })
     } catch {
-      setAiStatus('error');
-      setAiMessage('Este navegador no admite Web Workers para ejecutar embeddings locales.');
+      setAiStatus('error')
+      setAiMessage('Este navegador no admite Web Workers para ejecutar embeddings locales.')
     }
   }
 
@@ -390,24 +411,24 @@ export default function ReportView() {
       <div className="report-empty" role="status" aria-live="polite">
         <p>Cargando tus CVs guardados localmente...</p>
       </div>
-    );
+    )
   }
 
-  const jobMatches = report ? getReportMatches(report) : [];
+  const jobMatches = report ? getReportMatches(report) : []
   const findingsInDimension = report
     ? dimensionFilter === 'all'
       ? report.findings
       : report.findings.filter((item) => item.dimension === dimensionFilter)
-    : [];
+    : []
   const filteredFindings =
     filter === 'all'
       ? findingsInDimension
-      : findingsInDimension.filter((item) => item.severity === filter);
+      : findingsInDimension.filter((item) => item.severity === filter)
   const dimensionCounts = {
     critical: findingsInDimension.filter((f) => f.severity === 'critical').length,
     recommended: findingsInDimension.filter((f) => f.severity === 'recommended').length,
     good: findingsInDimension.filter((f) => f.severity === 'good').length,
-  };
+  }
 
   return (
     <div className="report-view">
@@ -422,14 +443,17 @@ export default function ReportView() {
             </p>
           </div>
           <div className="cv-library__actions">
-            <button
-              type="button"
-              className="btn btn-primary"
-              aria-expanded={showNewUploader || reports.length === 0}
-              onClick={() => setShowNewUploader((open) => !open)}
-            >
-              {showNewUploader ? 'Ocultar subida' : 'Nuevo análisis'}
-            </button>
+            {reports.length > 0 && (
+              <button
+                type="button"
+                className="btn btn-primary"
+                aria-expanded={showNewUploader}
+                aria-controls={uploaderPanelId}
+                onClick={() => setShowNewUploader((open) => !open)}
+              >
+                {showNewUploader ? 'Ocultar subida' : 'Nuevo análisis'}
+              </button>
+            )}
             {reports.length >= 2 && (
               <button type="button" className="btn" onClick={() => setConfirmClearAll(true)}>
                 Borrar todos
@@ -460,7 +484,7 @@ export default function ReportView() {
         )}
 
         {(showNewUploader || reports.length === 0) && (
-          <div className="cv-library__uploader">
+          <div id={uploaderPanelId} className="cv-library__uploader">
             {reports.length > 0 && (
               <button
                 type="button"
@@ -479,9 +503,9 @@ export default function ReportView() {
         {reports.length > 0 && (
           <ul className="cv-library__list">
             {reports.map((item) => {
-              const isSelected = item.id === activeId;
-              const matchCount = getReportMatches(item).length;
-              const itemTone = scoreTone(item.overallScore);
+              const isSelected = item.id === activeId
+              const matchCount = getReportMatches(item).length
+              const itemTone = scoreTone(item.overallScore)
               return (
                 <li key={item.id} className={`cv-library__item${isSelected ? ' is-selected' : ''}`}>
                   <div className="cv-library__item-main">
@@ -489,8 +513,8 @@ export default function ReportView() {
                       <form
                         className="cv-library__rename-form"
                         onSubmit={(event) => {
-                          event.preventDefault();
-                          void saveEditingLabel(item);
+                          event.preventDefault()
+                          void saveEditingLabel(item)
                         }}
                       >
                         <input
@@ -518,6 +542,7 @@ export default function ReportView() {
                         <button
                           type="button"
                           className="cv-library__item-title"
+                          aria-current={isSelected ? 'true' : undefined}
                           onClick={() => selectReport(item.id)}
                         >
                           {reportDisplayName(item)}
@@ -543,6 +568,7 @@ export default function ReportView() {
                         <button
                           type="button"
                           className="btn btn-sm"
+                          aria-label={`Ver informe de ${reportDisplayName(item)}`}
                           onClick={() => selectReport(item.id)}
                         >
                           Ver
@@ -561,7 +587,30 @@ export default function ReportView() {
                     )}
                     <button
                       type="button"
+                      className="btn btn-sm btn-icon"
+                      aria-label={`Reevaluar ${reportDisplayName(item)} con las reglas actuales`}
+                      title="Reevaluar con las reglas actuales"
+                      onClick={() => void handleReevaluateReport(item)}
+                    >
+                      <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                        <path d="M21 3v6h-6" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
                       className="btn btn-sm"
+                      aria-label={`Renombrar ${reportDisplayName(item)}`}
                       onClick={() => startEditingLabel(item)}
                     >
                       Renombrar
@@ -569,6 +618,7 @@ export default function ReportView() {
                     <button
                       type="button"
                       className="btn btn-sm"
+                      aria-label={`Descargar informe de ${reportDisplayName(item)} en PDF`}
                       onClick={() => void handleExportPdf(item)}
                       disabled={exportingKey !== null}
                     >
@@ -577,6 +627,7 @@ export default function ReportView() {
                     <button
                       type="button"
                       className="btn btn-sm"
+                      aria-label={`Descargar informe de ${reportDisplayName(item)} en DOCX`}
                       onClick={() => void handleExportDocx(item)}
                       disabled={exportingKey !== null}
                     >
@@ -585,6 +636,7 @@ export default function ReportView() {
                     <button
                       type="button"
                       className="btn btn-sm"
+                      aria-label={`Eliminar ${reportDisplayName(item)}`}
                       onClick={() => setConfirmDeleteId(item.id)}
                     >
                       Eliminar
@@ -613,11 +665,17 @@ export default function ReportView() {
                     </div>
                   )}
                 </li>
-              );
+              )
             })}
           </ul>
         )}
       </section>
+
+      {reevaluateNotice && (
+        <div className="report-notice" role="status" aria-live="polite">
+          {reevaluateNotice}
+        </div>
+      )}
 
       {exportError && (
         <div className="report-export-error" role="alert">
@@ -637,6 +695,7 @@ export default function ReportView() {
               <p className="report-summary__meta">
                 <strong>{reportDisplayName(report)}</strong> ·{' '}
                 {SOURCE_TYPE_LABEL[report.sourceType]} · {formatDateEs(report.createdAt)}
+                {report.reevaluatedAt && ` · Reevaluado el ${formatDateEs(report.reevaluatedAt)}`}
               </p>
               <div className="report-metrics">
                 <span className="badge">{report.metrics.wordCount} palabras</span>
@@ -672,53 +731,56 @@ export default function ReportView() {
             </div>
           </section>
 
-          <section
-            className="dimensions-grid"
-            aria-label="Puntuación por dimensión — pulsa para filtrar"
-          >
-            {report.dimensions.map((dim) => {
-              const dimTone = scoreTone(dim.score);
-              const isSelected = dimensionFilter === dim.dimension;
-              const issueCount = report.findings.filter(
-                (f) => f.dimension === dim.dimension && f.severity !== 'good'
-              ).length;
-              return (
-                <button
-                  key={dim.dimension}
-                  type="button"
-                  className={`dimension-card${isSelected ? ' is-selected' : ''}`}
-                  aria-pressed={isSelected}
-                  onClick={() =>
-                    setDimensionFilter((current) =>
-                      current === dim.dimension ? 'all' : dim.dimension
-                    )
-                  }
-                >
-                  <div className="dimension-card__top">
-                    <h2 className="dimension-card__title">{dim.label}</h2>
-                    <span className={`dimension-card__score is-${dimTone}`}>{dim.score}/100</span>
-                  </div>
-                  <progress
-                    className={`dimension-bar is-${dimTone}`}
-                    value={dim.score}
-                    max={100}
-                    aria-hidden="true"
-                  />
-                  <p className="dimension-card__summary">{dim.summary}</p>
-                  <span className="dimension-card__hint">
-                    {issueCount === 0
-                      ? 'Sin mejoras pendientes'
-                      : `${issueCount} mejora${issueCount === 1 ? '' : 's'} pendiente${issueCount === 1 ? '' : 's'} · ${isSelected ? 'Mostrando solo esta área' : 'Pulsa para filtrar'}`}
-                  </span>
-                </button>
-              );
-            })}
+          <section className="dimensions-section" aria-labelledby={dimensionsHeadingId}>
+            <h2 id={dimensionsHeadingId} className="sr-only">
+              Puntuación por dimensión (pulsa una tarjeta para filtrar recomendaciones)
+            </h2>
+            <div className="dimensions-grid">
+              {report.dimensions.map((dim) => {
+                const dimTone = scoreTone(dim.score)
+                const isSelected = dimensionFilter === dim.dimension
+                const issueCount = report.findings.filter(
+                  (f) => f.dimension === dim.dimension && f.severity !== 'good'
+                ).length
+                return (
+                  <button
+                    key={dim.dimension}
+                    type="button"
+                    className={`dimension-card${isSelected ? ' is-selected' : ''}`}
+                    aria-pressed={isSelected}
+                    onClick={() =>
+                      setDimensionFilter((current) =>
+                        current === dim.dimension ? 'all' : dim.dimension
+                      )
+                    }
+                  >
+                    <div className="dimension-card__top">
+                      <span className="dimension-card__title">{dim.label}</span>
+                      <span className={`dimension-card__score is-${dimTone}`}>{dim.score}/100</span>
+                    </div>
+                    <progress
+                      className={`dimension-bar is-${dimTone}`}
+                      value={dim.score}
+                      max={100}
+                      aria-hidden="true"
+                    />
+                    <p className="dimension-card__summary">{dim.summary}</p>
+                    <span className="dimension-card__hint">
+                      {issueCount === 0
+                        ? 'Sin mejoras pendientes'
+                        : `${issueCount} mejora${issueCount === 1 ? '' : 's'} pendiente${issueCount === 1 ? '' : 's'} · ${isSelected ? 'Mostrando solo esta área' : 'Pulsa para filtrar'}`}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
           </section>
 
           <section className="report-filter-bar" aria-label="Filtros de recomendaciones">
             <div className="report-filters" role="group" aria-label="Filtrar por prioridad">
               <button
                 type="button"
+                aria-pressed={filter === 'all'}
                 className={`filter-btn${filter === 'all' ? ' is-active' : ''}`}
                 onClick={() => setFilter('all')}
               >
@@ -726,6 +788,7 @@ export default function ReportView() {
               </button>
               <button
                 type="button"
+                aria-pressed={filter === 'critical'}
                 className={`filter-btn${filter === 'critical' ? ' is-active' : ''}`}
                 onClick={() => setFilter('critical')}
               >
@@ -733,6 +796,7 @@ export default function ReportView() {
               </button>
               <button
                 type="button"
+                aria-pressed={filter === 'recommended'}
                 className={`filter-btn${filter === 'recommended' ? ' is-active' : ''}`}
                 onClick={() => setFilter('recommended')}
               >
@@ -740,12 +804,19 @@ export default function ReportView() {
               </button>
               <button
                 type="button"
+                aria-pressed={filter === 'good'}
                 className={`filter-btn${filter === 'good' ? ' is-active' : ''}`}
                 onClick={() => setFilter('good')}
               >
                 Buen trabajo ({dimensionCounts.good})
               </button>
             </div>
+
+            <p className="sr-only" aria-live="polite">
+              Mostrando {filteredFindings.length} elemento
+              {filteredFindings.length === 1 ? '' : 's'}
+              {dimensionFilter !== 'all' ? ` en ${DIMENSION_LABEL[dimensionFilter]}` : ''}.
+            </p>
 
             {dimensionFilter !== 'all' && (
               <div className="report-active-dimension">
@@ -761,56 +832,61 @@ export default function ReportView() {
             )}
           </section>
 
-          <div className="findings-list">
-            {filteredFindings.length === 0 ? (
-              <div className="report-empty">
-                <p>No hay elementos con los filtros actuales.</p>
-              </div>
-            ) : (
-              filteredFindings.map((finding) => (
-                <article key={finding.id} className={`finding-card is-${finding.severity}`}>
-                  <div className="finding-card__header">
-                    <span className={`severity-pill is-${finding.severity}`}>
-                      {SEVERITY_LABEL[finding.severity]}
-                    </span>
-                    <span className="dimension-pill">{DIMENSION_LABEL[finding.dimension]}</span>
-                    {finding.pointsLost !== undefined && finding.pointsLost > 0 && (
-                      <span className="points-pill">-{finding.pointsLost} pts</span>
-                    )}
-                  </div>
-                  <h3 className="finding-card__title">{finding.title}</h3>
-                  <p className="finding-card__detail">{finding.detail}</p>
-                  <p className="finding-card__rec">
-                    <strong>Cómo mejorarlo:</strong> {finding.recommendation}
-                  </p>
-                  {finding.evidence && finding.evidence.length > 0 && (
-                    <div className="finding-card__evidence" aria-label="Referencias detectadas">
-                      {finding.evidence.map((ev) => (
-                        <span key={ev} className="badge">
-                          {ev}
-                        </span>
-                      ))}
+          <section aria-labelledby={findingsHeadingId}>
+            <h2 id={findingsHeadingId} className="sr-only">
+              Recomendaciones de mejora
+            </h2>
+            <div className="findings-list">
+              {filteredFindings.length === 0 ? (
+                <div className="report-empty">
+                  <p>No hay elementos con los filtros actuales.</p>
+                </div>
+              ) : (
+                filteredFindings.map((finding) => (
+                  <article key={finding.id} className={`finding-card is-${finding.severity}`}>
+                    <div className="finding-card__header">
+                      <span className={`severity-pill is-${finding.severity}`}>
+                        {SEVERITY_LABEL[finding.severity]}
+                      </span>
+                      <span className="dimension-pill">{DIMENSION_LABEL[finding.dimension]}</span>
+                      {finding.pointsLost !== undefined && finding.pointsLost > 0 && (
+                        <span className="points-pill">-{finding.pointsLost} pts</span>
+                      )}
                     </div>
-                  )}
-                  <div className="finding-card__sources">
-                    {finding.sourceIds.map((sourceId) => {
-                      const source = getSourceById(sourceId);
-                      if (!source) return null;
-                      return (
-                        <a
-                          key={source.id}
-                          href={`${SITE_CONFIG.routes.methodology}#fuente-${source.id}`}
-                          className="badge finding-card__source-link"
-                        >
-                          Fuente: {source.shortLabel}
-                        </a>
-                      );
-                    })}
-                  </div>
-                </article>
-              ))
-            )}
-          </div>
+                    <h3 className="finding-card__title">{finding.title}</h3>
+                    <p className="finding-card__detail">{finding.detail}</p>
+                    <p className="finding-card__rec">
+                      <strong>Cómo mejorarlo:</strong> {finding.recommendation}
+                    </p>
+                    {finding.evidence && finding.evidence.length > 0 && (
+                      <div className="finding-card__evidence" aria-label="Referencias detectadas">
+                        {finding.evidence.map((ev) => (
+                          <span key={ev} className="badge">
+                            {ev}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    <div className="finding-card__sources">
+                      {finding.sourceIds.map((sourceId) => {
+                        const source = getSourceById(sourceId)
+                        if (!source) return null
+                        return (
+                          <a
+                            key={source.id}
+                            href={`${SITE_CONFIG.routes.methodology}#fuente-${source.id}`}
+                            className="badge finding-card__source-link"
+                          >
+                            Fuente: {source.shortLabel}
+                          </a>
+                        )
+                      })}
+                    </div>
+                  </article>
+                ))
+              )}
+            </div>
+          </section>
 
           <details className="ats-preview">
             <summary>Así ve tu CV un sistema ATS (texto plano extraído)</summary>
@@ -846,9 +922,9 @@ export default function ReportView() {
                 {jobMatches.map((match, index) => {
                   const isAiBusyHere =
                     activeAiMatchId === match.id &&
-                    (aiStatus === 'loading' || aiStatus === 'running');
-                  const isAiErrorHere = activeAiMatchId === match.id && aiStatus === 'error';
-                  const title = match.jobTitle || `Oferta #${jobMatches.length - index}`;
+                    (aiStatus === 'loading' || aiStatus === 'running')
+                  const isAiErrorHere = activeAiMatchId === match.id && aiStatus === 'error'
+                  const title = match.jobTitle || `Oferta #${jobMatches.length - index}`
 
                   return (
                     <article key={match.id} className="job-match-entry">
@@ -863,6 +939,7 @@ export default function ReportView() {
                           <button
                             type="button"
                             className="btn btn-sm"
+                            aria-label={`Recalcular compatibilidad con ${title}`}
                             onClick={() => void handleRecalculateMatch(match)}
                           >
                             Recalcular
@@ -870,6 +947,7 @@ export default function ReportView() {
                           <button
                             type="button"
                             className="btn btn-sm"
+                            aria-label={`Eliminar comparación con ${title}`}
                             onClick={() => void handleDeleteMatch(match.id)}
                           >
                             Eliminar
@@ -959,6 +1037,7 @@ export default function ReportView() {
                               rel="noopener noreferrer"
                             >
                               @huggingface/transformers
+                              <span className="sr-only"> (se abre en una nueva pestaña)</span>
                             </a>
                             {' · '}
                             <a
@@ -967,6 +1046,7 @@ export default function ReportView() {
                               rel="noopener noreferrer"
                             >
                               modelo multilingüe
+                              <span className="sr-only"> (se abre en una nueva pestaña)</span>
                             </a>
                           </p>
                         </div>
@@ -975,7 +1055,12 @@ export default function ReportView() {
                       {isAiBusyHere && (
                         <div className="job-match-ai-status" role="status" aria-live="polite">
                           <span>{aiMessage}</span>
-                          <progress className="dimension-bar" value={aiProgress} max={100} />
+                          <progress
+                            className="dimension-bar"
+                            value={aiProgress}
+                            max={100}
+                            aria-label="Progreso de descarga del modelo local"
+                          />
                         </div>
                       )}
 
@@ -1021,7 +1106,7 @@ export default function ReportView() {
                         </div>
                       </div>
                     </article>
-                  );
+                  )
                 })}
               </div>
             )}
@@ -1067,5 +1152,5 @@ export default function ReportView() {
         </>
       )}
     </div>
-  );
+  )
 }

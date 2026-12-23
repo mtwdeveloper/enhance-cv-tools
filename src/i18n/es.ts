@@ -1,5 +1,5 @@
-import { SITE_CONFIG } from '../config/site';
-import type { TranslationDictionary } from './types';
+import { SITE_CONFIG } from '../config/site'
+import type { TranslationDictionary } from './types'
 
 export const es: TranslationDictionary = {
   meta: {
@@ -27,14 +27,16 @@ export const es: TranslationDictionary = {
     cookies: 'Cookies',
     switchToDark: 'Cambiar a modo oscuro',
     switchToLight: 'Cambiar a modo claro',
+    openMenu: 'Abrir menú de navegación',
+    closeMenu: 'Cerrar menú de navegación',
   },
   home: {
-    badge: 'Gratuito siempre · Sin registro · Sin cookies · 100% local',
-    heroTitle: 'Cómo hacer un buen currículum (basado en fuentes oficiales, no en gurús)',
+    badge: 'Gratuito para siempre · Sin registro · Sin cookies · 100% local',
+    heroTitle: 'Revisa y mejora tu currículum, sin que salga de tu navegador',
     heroLead:
-      'Un servicio gratuito y orientado a la privacidad que funciona íntegramente en tu navegador. Directrices claras respaldadas por Europass, SEPE, AEPD y universidades. ¿Ya tienes un CV hecho? Sube tu PDF sin que tus datos salgan de tu ordenador.',
-    heroCtaPrimary: 'Ya tengo un CV: subir PDF',
-    heroCtaSecondary: 'Ver fuentes oficiales',
+      'Analiza tu PDF o DOCX al instante, comprueba cómo lo lee un sistema ATS y compáralo con ofertas reales usando criterios contrastados de fuentes oficiales como Europass, SEPE, AEPD, ESCO y universidades — todo en local, sin cuentas y sin enviar tus datos a ningún servidor.',
+    heroCtaPrimary: 'Analizar mi CV ahora',
+    heroCtaSecondary: 'Ver metodología y fuentes',
     privacyPill: 'Gratuito hoy y siempre · Sin cookies · Cero envíos a servidores.',
     guidelinesHeading: 'Directrices esenciales para un currículum eficaz',
     guidelinesIntro:
@@ -103,7 +105,7 @@ export const es: TranslationDictionary = {
   report: {
     heading: 'Mis CVs e informes locales',
     intro:
-      'Espacio privado en tu propio navegador para guardar distintas versiones de tu currículum, revisar cada diagnóstico, comparar cada CV con múltiples ofertas de empleo y descargar o eliminar cualquiera en un clic. Nada sale de tu equipo y tus informes no caducan hasta que decidas borrarlos.',
+      'Espacio privado en tu propio navegador para guardar distintas versiones de tu currículum, revisar cada diagnóstico, comparar cada CV con múltiples ofertas de empleo y descargar o eliminar cualquiera en un clic. Nada sale de tu equipo y tus informes no caducan hasta que decidas borrarlos. Si cambias de navegador o de ordenador no podrás acceder a estos informes.',
     emptyStateTitle: 'Todavía no hay ningún informe cargado en esta sesión',
     emptyStateBody:
       'Vuelve a la página de inicio para subir tu PDF o pegar el texto de tu currículum y generar un análisis local.',
@@ -116,4 +118,4 @@ export const es: TranslationDictionary = {
     createdBySuffix: 'sin patrocinadores.',
     rights: `${SITE_CONFIG.brandName} · Proyecto abierto al rigor y la privacidad.`,
   },
-};
+}
