@@ -1,6 +1,6 @@
 # DoctorCV
 
-> **Nombre provisional.** Servicio web gratuito, sin registro, sin cookies y **100% local** para revisar y mejorar currículums a partir de fuentes oficiales y académicas (Unión Europea, SEPE, AEPD, sindicatos, universidades y asociaciones profesionales de RRHH).
+> **[doctorcv.app](https://doctorcv.app)** — Servicio web gratuito, sin registro, sin cookies y **100% local** para revisar y mejorar currículums a partir de fuentes oficiales y académicas (Unión Europea, SEPE, AEPD, sindicatos, universidades y asociaciones profesionales de RRHH).
 
 Creado por [Marco Torres Walker (`mtwdev`)](https://www.linkedin.com/in/marcotorreswalker/) sin patrocinadores.
 
@@ -68,7 +68,7 @@ Muchas herramientas para revisar CVs exigen registro, cobran suscripciones eleva
 │   └── theme-toggle.js      # Selector claro/oscuro compatible entre navegadores
 ├── src/
 │   ├── components/
-│   │   ├── astro/           # Header, Footer, Icon
+│   │   ├── astro/           # BrandLogo, Header, Footer, Icon
 │   │   └── react/           # CvUploader, ReportView (+ archivos .scss)
 │   ├── config/site.ts       # Marca, autor y rutas centralizadas
 │   ├── data/

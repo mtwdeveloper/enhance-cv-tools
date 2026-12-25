@@ -1,5 +1,5 @@
 export const SITE_CONFIG = {
-  /** Nombre provisional de la marca — cambiar aquí actualiza toda la web */
+  /** Configuración de marca y dominio */
   brandName: 'DoctorCV',
   brandSlug: 'doctorcv',
   url: 'https://doctorcv.app',

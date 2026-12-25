@@ -1,5 +1,5 @@
-DOCTORCV (nombre provisional)
-==============================
+DOCTORCV (https://doctorcv.app)
+===============================
 
 Servicio web gratuito, sin registro, sin cookies y 100% local para revisar
 y mejorar curriculums a partir de fuentes oficiales y academicas (Union
@@ -99,8 +99,8 @@ public/workers/   pdf.worker.min.mjs servido en local (sin CDNs)
 public/           favicon.svg, og-image.png, manifest.webmanifest,
                   theme-init.js, theme-toggle.js, mobile-menu.js,
                   sw-register.js
-src/components/   Componentes Astro (Header, Footer, Icon) y React
-                  (CvUploader, ReportView + SCSS)
+src/components/   Componentes Astro (BrandLogo, Header, Footer, Icon) y
+                  React (CvUploader, ReportView + SCSS)
 src/config/       Marca, autor y rutas centralizadas (site.ts)
 src/data/         Diccionarios ES, taxonomia ESCO, contenido de Home,
                   directrices, textos legales y catalogo oficial

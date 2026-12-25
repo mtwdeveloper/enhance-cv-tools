@@ -1,6 +1,7 @@
 ---
 import { SITE_CONFIG } from '../../config/site'
 import { getTranslations } from '../../i18n'
+import BrandLogo from './BrandLogo.astro'
 
 const t = getTranslations(SITE_CONFIG.defaultLocale)
 ---
@@ -8,7 +9,9 @@ const t = getTranslations(SITE_CONFIG.defaultLocale)
 <footer class="site-footer">
   <div class="container site-footer__inner">
     <div class="site-footer__brand">
-      <p class="site-footer__title">{SITE_CONFIG.brandName}</p>
+      <a href={SITE_CONFIG.routes.home} class="site-footer__brand-link">
+        <BrandLogo size="sm" />
+      </a>
       <p class="site-footer__tagline">{t.footer.tagline}</p>
       <p class="site-footer__author">
         {t.footer.createdByPrefix}{' '}
@@ -53,11 +56,10 @@ const t = getTranslations(SITE_CONFIG.defaultLocale)
     }
   }
 
-  .site-footer__title {
-    font-weight: 650;
-    color: var(--text-primary);
-    font-size: var(--text-sm);
-    margin-block-end: var(--space-1);
+  .site-footer__brand-link {
+    display: inline-flex;
+    text-decoration: none;
+    margin-block-end: var(--space-2);
   }
 
   .site-footer__tagline,

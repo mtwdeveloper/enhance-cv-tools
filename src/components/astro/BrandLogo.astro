@@ -1,0 +1,108 @@
+---
+interface Props {
+  size?: 'sm' | 'md'
+  showWordmark?: boolean
+}
+
+const { size = 'md', showWordmark = true } = Astro.props
+const iconSize = size === 'sm' ? 24 : 30
+---
+
+<span class:list={['brand-logo', `brand-logo--${size}`]}>
+  <svg
+    class="brand-logo__mark"
+    width={iconSize}
+    height={iconSize}
+    viewBox="0 0 64 64"
+    fill="none"
+    aria-hidden="true"
+  >
+    <path
+      d="M14 6h24l12 12v32a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V12a6 6 0 0 1 6-6Z"
+      fill="#faf9f5"
+      stroke="var(--brand-green, #16b34b)"
+      stroke-width="4"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M38 6v9a3 3 0 0 0 3 3h9"
+      fill="var(--brand-green, #16b34b)"
+      stroke="var(--brand-green, #16b34b)"
+      stroke-width="3"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M18 24h20M18 33h20M18 42h13"
+      stroke="var(--brand-green, #16b34b)"
+      stroke-width="3.8"
+      stroke-linecap="round"
+    />
+    <path
+      class="brand-logo__cross"
+      d="M44 37h7v8h8v7h-8v8h-7v-8h-8v-7h8v-8Z"
+      fill="var(--brand-green, #16b34b)"
+      stroke-width="3"
+      stroke-linejoin="round"
+    />
+  </svg>
+  {showWordmark && (
+    <span class="brand-logo__wordmark">
+      <span class="brand-logo__doctor">Doctor</span>
+      <span class="brand-logo__cv">CV</span>
+    </span>
+  )}
+</span>
+
+<style lang="scss">
+  .brand-logo {
+    --brand-green: #16a34a;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  :global(:root[data-theme='dark']) .brand-logo {
+    --brand-green: #18b84f;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .brand-logo {
+      --brand-green: #18b84f;
+    }
+  }
+
+  .brand-logo__mark {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .brand-logo__cross {
+    stroke: var(--surface-page);
+  }
+
+  .brand-logo__wordmark {
+    display: inline-flex;
+    align-items: baseline;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  .brand-logo--md .brand-logo__wordmark {
+    font-size: 1.15rem;
+  }
+
+  .brand-logo--sm .brand-logo__wordmark {
+    font-size: 0.95rem;
+  }
+
+  .brand-logo__doctor {
+    color: var(--text-primary);
+  }
+
+  .brand-logo__cv {
+    color: var(--brand-green);
+  }
+</style>
