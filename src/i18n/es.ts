@@ -15,12 +15,20 @@ export const es: TranslationDictionary = {
     reportTitle: `Informe de tu CV — ${SITE_CONFIG.brandName}`,
     reportDescription:
       'Consulta las recomendaciones detalladas de tu currículum sin distracciones y descárgalas en PDF o formato editable.',
+    guidesTitle: `Guías prácticas sobre currículum y ATS — ${SITE_CONFIG.brandName}`,
+    guidesDescription:
+      'Guías claras y basadas en fuentes oficiales para mejorar tu currículum, pasar filtros ATS y proteger tu privacidad en España y la UE.',
+    guideCvAtsTitle: 'CV ATS: qué es, cómo pasar los filtros y comprobarlo gratis',
+    guideCvAtsDescription:
+      'Descubre qué es un currículum ATS, cómo estructurarlo en PDF o Word para pasar los filtros y comprueba gratis cómo lo lee un ATS sin subir tus datos.',
   },
   nav: {
     skipToContent: 'Saltar al contenido principal',
     home: 'Inicio',
     analyze: 'Analizar CV',
     myCvs: 'Mis CVs',
+    guides: 'Guías',
+    guideCvAts: 'CV ATS',
     methodology: 'Metodología y fuentes',
     privacy: 'Privacidad',
     legalNotice: 'Aviso legal',
@@ -41,6 +49,7 @@ export const es: TranslationDictionary = {
     guidelinesHeading: 'Directrices esenciales para un currículum eficaz',
     guidelinesIntro:
       'Antes de analizar tu documento, estas son las cuatro bases que coinciden en los manuales oficiales europeos, la normativa de protección de datos y la evidencia en selección de personal.',
+    guideCvAtsCta: 'Leer la guía completa sobre CV ATS y cómo pasar los filtros',
     uploadBadge: 'Procesamiento 100% local · PDF, DOCX o texto',
     uploadHeading: 'Analiza tu currículum en tu propio navegador',
     uploadIntro:

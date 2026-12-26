@@ -4,6 +4,7 @@ import react from '@astrojs/react'
 export default defineConfig({
   site: 'https://doctorcv.app',
   output: 'static',
+  trailingSlash: 'always',
   build: {
     inlineStylesheets: 'never',
   },

@@ -1,0 +1,713 @@
+---
+import { SITE_CONFIG } from '../../config/site'
+import { getCvAtsGuideContent } from '../../data/guides'
+import { OFFICIAL_SOURCES } from '../../data/sources'
+import { getTranslations } from '../../i18n'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+
+const t = getTranslations(SITE_CONFIG.defaultLocale)
+const guide = getCvAtsGuideContent(SITE_CONFIG.defaultLocale)
+const sourceMap = new Map(OFFICIAL_SOURCES.map((source) => [source.id, source]))
+
+const pageUrl = new URL(SITE_CONFIG.routes.guideCvAts, SITE_CONFIG.url).href
+const homeUrl = new URL(SITE_CONFIG.routes.home, SITE_CONFIG.url).href
+
+const guideBreadcrumbs = [
+  { name: t.nav.home, href: SITE_CONFIG.routes.home },
+  { name: t.nav.guides, href: SITE_CONFIG.routes.guides },
+  { name: t.nav.guideCvAts, href: SITE_CONFIG.routes.guideCvAts },
+] as const
+
+const guideSchemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: guide.heading,
+    description: t.meta.guideCvAtsDescription,
+    inLanguage: 'es',
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': pageUrl,
+    },
+    author: {
+      '@type': 'Person',
+      name: SITE_CONFIG.author.fullName,
+      alternateName: SITE_CONFIG.author.handle,
+      url: SITE_CONFIG.author.linkedinUrl,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: SITE_CONFIG.brandName,
+      url: homeUrl,
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: guide.faqSection.items.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer,
+      },
+    })),
+  },
+] as const
+---
+
+<BaseLayout
+  title={t.meta.guideCvAtsTitle}
+  description={t.meta.guideCvAtsDescription}
+  breadcrumbs={guideBreadcrumbs}
+  jsonLd={guideSchemas}
+>
+  <article class="guide-page">
+    <div class="container container-narrow">
+      <nav class="guide-breadcrumb" aria-label="Ruta de navegación">
+        <a href={SITE_CONFIG.routes.home}>{t.nav.home}</a>
+        <span aria-hidden="true">/</span>
+        <a href={SITE_CONFIG.routes.guides}>{t.nav.guides}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{t.nav.guideCvAts}</span>
+      </nav>
+
+      <header class="guide-header">
+        <span class="badge-accent">{guide.badge}</span>
+        <h1>{guide.heading}</h1>
+        <p class="guide-header__intro">{guide.intro}</p>
+        <div class="guide-header__actions">
+          <a href={SITE_CONFIG.routes.uploadSection} class="btn btn-primary">
+            {guide.primaryCtaLabel}
+          </a>
+          <a href={SITE_CONFIG.routes.methodology} class="btn">
+            {guide.secondaryCtaLabel}
+          </a>
+        </div>
+        <p class="guide-header__meta">{guide.updatedLabel}</p>
+      </header>
+
+      <!-- 1. Definición y funcionamiento ATS -->
+      <section class="guide-section" aria-labelledby={guide.definitionSection.id}>
+        <h2 id={guide.definitionSection.id}>{guide.definitionSection.heading}</h2>
+        <div class="card quick-answer">
+          <p>{guide.definitionSection.quickAnswer}</p>
+        </div>
+        {guide.definitionSection.paragraphs.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+
+        <aside class="card myths-card" aria-labelledby="mitos-ats-heading">
+          <h3 id="mitos-ats-heading">{guide.definitionSection.mythsHeading}</h3>
+          <ul class="guide-list">
+            {guide.definitionSection.myths.map((myth) => (
+              <li>{myth}</li>
+            ))}
+          </ul>
+        </aside>
+      </section>
+
+      <!-- 2. Cómo hacer un CV ATS paso a paso -->
+      <section class="guide-section" aria-labelledby={guide.stepByStepSection.id}>
+        <h2 id={guide.stepByStepSection.id}>{guide.stepByStepSection.heading}</h2>
+        <p>{guide.stepByStepSection.intro}</p>
+
+        <div class="subsection-list">
+          {guide.stepByStepSection.subsections.map((sub) => (
+            <div class="subsection-block">
+              <h3 id={sub.id}>{sub.heading}</h3>
+              {sub.paragraphs.map((paragraph) => (
+                <p>{paragraph}</p>
+              ))}
+              {sub.bullets && (
+                <ul class="guide-list">
+                  {sub.bullets.map((bullet) => (
+                    <li>{bullet}</li>
+                  ))}
+                </ul>
+              )}
+              {sub.sourceIds && sub.sourceIds.length > 0 && (
+                <div class="guide-sources-inline" aria-label="Fuentes de referencia">
+                  {sub.sourceIds.map((id) => {
+                    const source = sourceMap.get(id)
+                    if (!source) return null
+                    return (
+                      <a
+                        href={`${SITE_CONFIG.routes.methodology}#fuente-${source.id}`}
+                        class="badge guide-source-badge"
+                      >
+                        Fuente: {source.shortLabel}
+                      </a>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- 3. Canva vs ATS -->
+      <section class="guide-section" aria-labelledby={guide.canvaSection.id}>
+        <h2 id={guide.canvaSection.id}>{guide.canvaSection.heading}</h2>
+        <p>{guide.canvaSection.intro}</p>
+
+        <div class="table-wrap">
+          <table class="comparison-table">
+            <thead>
+              <tr>
+                <th scope="col">{guide.canvaSection.comparisonHeaders.aspect}</th>
+                <th scope="col">{guide.canvaSection.comparisonHeaders.failsAts}</th>
+                <th scope="col">{guide.canvaSection.comparisonHeaders.passesAts}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {guide.canvaSection.rows.map((row) => (
+                <tr>
+                  <th scope="row">{row.aspect}</th>
+                  <td>{row.failsAts}</td>
+                  <td>{row.passesAts}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <p class="guide-tip">
+          {guide.canvaSection.tip}{' '}
+          <a href={SITE_CONFIG.routes.report}>Abrir «Mis CVs» y vista ATS</a>.
+        </p>
+      </section>
+
+      <!-- 4. Foto y RGPD en España -->
+      <section class="guide-section" aria-labelledby={guide.privacySection.id}>
+        <h2 id={guide.privacySection.id}>{guide.privacySection.heading}</h2>
+        <p>{guide.privacySection.intro}</p>
+        <ul class="guide-list">
+          {guide.privacySection.bullets.map((bullet) => (
+            <li>{bullet}</li>
+          ))}
+        </ul>
+        <div class="guide-sources-inline" aria-label="Fuentes oficiales de privacidad">
+          {guide.privacySection.sourceIds.map((id) => {
+            const source = sourceMap.get(id)
+            if (!source) return null
+            return (
+              <a
+                href={`${SITE_CONFIG.routes.methodology}#fuente-${source.id}`}
+                class="badge guide-source-badge"
+              >
+                Fuente: {source.shortLabel}
+              </a>
+            )
+          })}
+        </div>
+        <p class="guide-source-note">
+          {guide.privacySection.sourceNote}{' '}
+          <a href={SITE_CONFIG.routes.methodology}>Consultar todas las fuentes oficiales</a>.
+        </p>
+      </section>
+
+      <!-- 5. Checklist de 12 puntos + CTA -->
+      <section class="guide-section" aria-labelledby={guide.checklistSection.id}>
+        <h2 id={guide.checklistSection.id}>{guide.checklistSection.heading}</h2>
+        <p>{guide.checklistSection.intro}</p>
+
+        <ol class="checklist-grid">
+          {guide.checklistSection.items.map((item, idx) => (
+            <li class="card checklist-item">
+              <div class="checklist-item__head">
+                <span class="badge">{item.area}</span>
+                <span class="checklist-item__num" aria-hidden="true">
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
+              </div>
+              <p class="checklist-item__rule">{item.rule}</p>
+              <p class="checklist-item__why">{item.why}</p>
+            </li>
+          ))}
+        </ol>
+
+        <div class="guide-sources-inline" aria-label="Fuentes del checklist">
+          {guide.checklistSection.sourceIds.map((id) => {
+            const source = sourceMap.get(id)
+            if (!source) return null
+            return (
+              <a
+                href={`${SITE_CONFIG.routes.methodology}#fuente-${source.id}`}
+                class="badge guide-source-badge"
+              >
+                Fuente: {source.shortLabel}
+              </a>
+            )
+          })}
+        </div>
+
+        <aside class="card cta-banner" aria-labelledby="cta-ats-check">
+          <h3 id="cta-ats-check">{guide.checklistSection.ctaTitle}</h3>
+          <p>{guide.checklistSection.ctaBody}</p>
+          <a href={SITE_CONFIG.routes.uploadSection} class="btn btn-primary">
+            {guide.checklistSection.ctaButton}
+          </a>
+        </aside>
+      </section>
+
+      <!-- 6. Cómo hacer un ATS check gratis en 3 pasos -->
+      <section class="guide-section" aria-labelledby={guide.checkStepsSection.id}>
+        <h2 id={guide.checkStepsSection.id}>{guide.checkStepsSection.heading}</h2>
+        <p>{guide.checkStepsSection.intro}</p>
+
+        <ol class="steps-list">
+          {guide.checkStepsSection.steps.map((step) => (
+            <li class="card step-row">
+              <span class="step-row__num" aria-hidden="true">
+                {step.number}
+              </span>
+              <div>
+                <h3>{step.title}</h3>
+                <p>{step.description}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <!-- 7. FAQ -->
+      <section class="guide-section" aria-labelledby={guide.faqSection.id}>
+        <h2 id={guide.faqSection.id}>{guide.faqSection.heading}</h2>
+        <div class="faq-list">
+          {guide.faqSection.items.map((item) => (
+            <details class="card faq-item">
+              <summary class="faq-item__q">{item.question}</summary>
+              <p class="faq-item__a">{item.answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <!-- 8. Fuentes oficiales citadas -->
+      <section class="guide-section guide-sources-block" aria-labelledby={guide.sourcesSection.id}>
+        <h2 id={guide.sourcesSection.id}>{guide.sourcesSection.heading}</h2>
+        <p>{guide.sourcesSection.intro}</p>
+        <ul class="sources-citations">
+          {guide.sourcesSection.sourceIds.map((id) => {
+            const source = sourceMap.get(id)
+            if (!source) return null
+            return (
+              <li class="card source-citation">
+                <div class="source-citation__meta">
+                  <span class="badge">{source.scope}</span>
+                  <span class="source-citation__org">{source.organization}</span>
+                </div>
+                <p class="source-citation__title">{source.title}</p>
+                <div class="source-citation__links">
+                  <a
+                    href={source.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="source-citation__link"
+                  >
+                    {guide.sourcesSection.officialLinkLabel}
+                    <span class="sr-only">
+                      : {source.shortLabel} (se abre en una nueva pestaña)
+                    </span>
+                  </a>
+                  <a
+                    href={`${SITE_CONFIG.routes.methodology}#fuente-${source.id}`}
+                    class="source-citation__internal"
+                  >
+                    Ficha en Metodología
+                  </a>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+        <p class="guide-source-note">
+          <a href={SITE_CONFIG.routes.methodology}>{guide.sourcesSection.methodologyCtaLabel}</a>
+        </p>
+      </section>
+    </div>
+  </article>
+</BaseLayout>
+
+<style lang="scss">
+  @use '../../styles/mixins' as *;
+
+  .guide-page {
+    padding-block: var(--space-12);
+  }
+
+  .guide-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-block-end: var(--space-6);
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+
+    a {
+      color: var(--text-secondary);
+      text-decoration: none;
+
+      &:hover {
+        color: var(--color-accent);
+      }
+    }
+  }
+
+  .guide-header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+    margin-block-end: var(--space-12);
+    padding-block-end: var(--space-8);
+    border-block-end: 1px solid var(--border-subtle);
+
+    h1 {
+      line-height: 1.2;
+    }
+  }
+
+  .guide-header__intro {
+    font-size: var(--text-base);
+    color: var(--text-secondary);
+  }
+
+  .guide-header__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-block-start: var(--space-1);
+  }
+
+  .guide-header__meta {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+
+  .guide-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin-block-end: var(--space-12);
+
+    h2 {
+      scroll-margin-block-start: 5rem;
+    }
+
+    p {
+      color: var(--text-secondary);
+    }
+  }
+
+  .quick-answer {
+    border-color: var(--color-accent-border);
+    background-color: var(--color-accent-soft);
+
+    p {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+  }
+
+  .myths-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-block-start: var(--space-2);
+
+    h3 {
+      font-size: var(--text-base);
+    }
+  }
+
+  .guide-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding-inline-start: var(--space-5);
+    color: var(--text-secondary);
+
+    li {
+      line-height: 1.6;
+    }
+  }
+
+  .subsection-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    margin-block-start: var(--space-2);
+  }
+
+  .subsection-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+
+    h3 {
+      font-size: var(--text-lg);
+      scroll-margin-block-start: 5rem;
+    }
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-card);
+  }
+
+  .comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+    text-align: start;
+
+    th,
+    td {
+      padding: var(--space-3) var(--space-4);
+      border-block-end: 1px solid var(--border-subtle);
+      vertical-align: top;
+    }
+
+    thead th {
+      background-color: var(--surface-subtle);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    tbody th {
+      color: var(--text-primary);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    tbody td {
+      color: var(--text-secondary);
+    }
+
+    tbody tr:last-child {
+      th,
+      td {
+        border-block-end: none;
+      }
+    }
+  }
+
+  .guide-tip,
+  .guide-source-note {
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+  }
+
+  .checklist-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+
+    @include mq('md') {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .checklist-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .checklist-item__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .checklist-item__num {
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+
+  .checklist-item__rule {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .checklist-item__why {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+
+  .cta-banner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    margin-block-start: var(--space-4);
+    border-color: var(--color-accent-border);
+    background-color: var(--color-accent-soft);
+
+    h3 {
+      font-size: var(--text-lg);
+      color: var(--color-accent);
+    }
+
+    p {
+      font-size: var(--text-sm);
+      color: var(--text-primary);
+    }
+  }
+
+  .steps-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .step-row {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-4);
+    align-items: start;
+
+    h3 {
+      font-size: var(--text-base);
+      margin-block-end: var(--space-1);
+    }
+
+    p {
+      font-size: var(--text-sm);
+    }
+  }
+
+  .step-row__num {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-accent-border);
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent);
+    font-size: var(--text-sm);
+    font-weight: 700;
+  }
+
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .faq-item {
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .faq-item__q {
+    padding: var(--space-4) var(--space-5);
+    font-weight: 600;
+    color: var(--text-primary);
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  .faq-item__a {
+    padding: 0 var(--space-5) var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+  }
+
+  .guide-sources-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-block-start: var(--space-1);
+  }
+
+  .guide-source-badge {
+    text-decoration: none;
+    transition:
+      border-color var(--transition-fast),
+      color var(--transition-fast);
+
+    &:hover {
+      border-color: var(--color-accent-border);
+      color: var(--color-accent);
+    }
+  }
+
+  .guide-sources-block {
+    padding-block-start: var(--space-8);
+    border-block-start: 1px solid var(--border-subtle);
+  }
+
+  .sources-citations {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+
+    @include mq('md') {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .source-citation {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .source-citation__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .source-citation__org {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+
+  .source-citation__title {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .source-citation__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-block-start: auto;
+    font-size: var(--text-xs);
+  }
+
+  .source-citation__link {
+    font-weight: 600;
+  }
+
+  .source-citation__internal {
+    color: var(--text-muted);
+  }
+</style>

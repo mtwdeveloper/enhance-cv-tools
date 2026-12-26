@@ -15,12 +15,14 @@ export const SITE_CONFIG = {
   routes: {
     home: '/',
     uploadSection: '/#analizar-cv',
-    report: '/informe',
-    methodology: '/metodologia',
-    responsible: '/metodologia#responsable',
-    privacy: '/privacidad',
-    legalNotice: '/aviso-legal',
-    cookies: '/cookies',
+    report: '/informe/',
+    guides: '/guias/',
+    guideCvAts: '/guias/cv-ats/',
+    methodology: '/metodologia/',
+    responsible: '/metodologia/#responsable',
+    privacy: '/privacidad/',
+    legalNotice: '/aviso-legal/',
+    cookies: '/cookies/',
   },
 } as const
 

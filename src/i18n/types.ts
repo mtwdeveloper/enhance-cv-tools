@@ -8,12 +8,18 @@ export interface TranslationDictionary {
     privacyDescription: string
     reportTitle: string
     reportDescription: string
+    guidesTitle: string
+    guidesDescription: string
+    guideCvAtsTitle: string
+    guideCvAtsDescription: string
   }
   nav: {
     skipToContent: string
     home: string
     analyze: string
     myCvs: string
+    guides: string
+    guideCvAts: string
     methodology: string
     privacy: string
     legalNotice: string
@@ -32,6 +38,7 @@ export interface TranslationDictionary {
     privacyPill: string
     guidelinesHeading: string
     guidelinesIntro: string
+    guideCvAtsCta: string
     uploadBadge: string
     uploadHeading: string
     uploadIntro: string

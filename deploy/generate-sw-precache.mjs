@@ -38,7 +38,7 @@ function walkFiles(dir) {
 function toPublicUrl(filePath) {
   const rel = relative(DIST_DIR, filePath).replace(/\\/g, '/')
   if (rel === 'index.html') return '/'
-  if (rel.endsWith('/index.html')) return `/${rel.slice(0, -'/index.html'.length)}`
+  if (rel.endsWith('/index.html')) return `/${rel.slice(0, -'index.html'.length)}`
   return `/${rel}`
 }
 
@@ -104,13 +104,14 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(async () => {
           const cache = await caches.open(CACHE_NAME)
-          const normalizedPath =
+          const withTrailingSlash = url.pathname.endsWith('/') ? url.pathname : \`\${url.pathname}/\`
+          const withoutTrailingSlash =
             url.pathname.length > 1 && url.pathname.endsWith('/')
               ? url.pathname.slice(0, -1)
               : url.pathname
           return (
-            (await cache.match(normalizedPath)) ||
-            (await cache.match(url.pathname)) ||
+            (await cache.match(withTrailingSlash)) ||
+            (await cache.match(withoutTrailingSlash)) ||
             (await cache.match('/'))
           )
         })

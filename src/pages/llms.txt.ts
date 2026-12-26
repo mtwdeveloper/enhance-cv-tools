@@ -29,6 +29,8 @@ export const GET: APIRoute = () => {
     '## Páginas principales',
     '',
     `- [Inicio y analizador local](${fullUrl(SITE_CONFIG.routes.home)}): guía esencial, cómo funciona en 4 pasos, analizador local de PDF/DOCX/texto y preguntas frecuentes.`,
+    `- [Guías prácticas](${fullUrl(SITE_CONFIG.routes.guides)}): biblioteca editorial de guías basadas en fuentes oficiales.`,
+    `- [Guía CV ATS](${fullUrl(SITE_CONFIG.routes.guideCvAts)}): guía basada en evidencia sobre qué es un CV ATS, cómo estructurarlo, Canva vs. ATS, foto/RGPD en España, checklist de 12 puntos y ATS check local.`,
     `- [Mis CVs e informes locales](${fullUrl(SITE_CONFIG.routes.report)}): biblioteca privada en IndexedDB para guardar varias versiones del CV, reevaluarlas, compararlas con múltiples ofertas (ESCO + IA local opcional) y descargar informes en PDF o DOCX editable.`,
     `- [Metodología y fuentes oficiales](${fullUrl(SITE_CONFIG.routes.methodology)}): catálogo completo de organismos citados y autoría del proyecto.`,
     `- [Política de privacidad](${fullUrl(SITE_CONFIG.routes.privacy)}): garantías técnicas del procesamiento local y derechos RGPD.`,

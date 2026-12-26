@@ -1,0 +1,199 @@
+---
+import { SITE_CONFIG } from '../../config/site'
+import { getGuidesHubContent } from '../../data/guides'
+import { OFFICIAL_SOURCES } from '../../data/sources'
+import { getTranslations } from '../../i18n'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+
+const t = getTranslations(SITE_CONFIG.defaultLocale)
+const hub = getGuidesHubContent(SITE_CONFIG.defaultLocale)
+const sourceMap = new Map(OFFICIAL_SOURCES.map((source) => [source.id, source]))
+
+const hubUrl = new URL(SITE_CONFIG.routes.guides, SITE_CONFIG.url).href
+
+const hubSchemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: hub.heading,
+    description: t.meta.guidesDescription,
+    url: hubUrl,
+    inLanguage: 'es',
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: hub.items.map((item, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        url: new URL(item.href, SITE_CONFIG.url).href,
+        name: item.title,
+      })),
+    },
+  },
+] as const
+---
+
+<BaseLayout
+  title={t.meta.guidesTitle}
+  description={t.meta.guidesDescription}
+  breadcrumbTitle={t.nav.guides}
+  jsonLd={hubSchemas}
+>
+  <section class="guides-page">
+    <div class="container container-narrow">
+      <header class="guides-header">
+        <span class="badge-accent">{hub.badge}</span>
+        <h1>{hub.heading}</h1>
+        <p>{hub.intro}</p>
+      </header>
+
+      <div class="guides-list">
+        {hub.items.map((item) => (
+          <article class="card guide-card">
+            <div class="guide-card__meta">
+              <span class="badge-accent">{item.category}</span>
+              <span class="guide-card__time">{item.readingTime}</span>
+            </div>
+
+            <h2>
+              <a href={item.href} class="guide-card__title-link">
+                {item.title}
+              </a>
+            </h2>
+
+            <p class="guide-card__summary">{item.summary}</p>
+
+            <div class="guide-card__sources" aria-label="Fuentes oficiales citadas">
+              {item.sourceIds.map((id) => {
+                const source = sourceMap.get(id)
+                if (!source) return null
+                return (
+                  <a
+                    href={`${SITE_CONFIG.routes.methodology}#fuente-${source.id}`}
+                    class="badge guide-card__source-link"
+                  >
+                    {source.shortLabel}
+                  </a>
+                )
+              })}
+            </div>
+
+            <div class="guide-card__footer">
+              <a href={item.href} class="btn btn-primary">
+                {hub.readCtaLabel}
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <aside class="card guides-cta" aria-labelledby="guides-cta-heading">
+        <h2 id="guides-cta-heading">{hub.ctaTitle}</h2>
+        <p>{hub.ctaBody}</p>
+        <a href={SITE_CONFIG.routes.uploadSection} class="btn btn-primary">
+          {hub.ctaButton}
+        </a>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style lang="scss">
+  .guides-page {
+    padding-block: var(--space-12);
+  }
+
+  .guides-header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+    margin-block-end: var(--space-10);
+  }
+
+  .guides-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    margin-block-end: var(--space-12);
+  }
+
+  .guide-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+
+    h2 {
+      font-size: var(--text-xl);
+      line-height: 1.3;
+    }
+  }
+
+  .guide-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .guide-card__time {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+
+  .guide-card__title-link {
+    color: var(--text-primary);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--color-accent);
+    }
+  }
+
+  .guide-card__summary {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+  }
+
+  .guide-card__sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .guide-card__source-link {
+    text-decoration: none;
+    transition:
+      border-color var(--transition-fast),
+      color var(--transition-fast);
+
+    &:hover {
+      border-color: var(--color-accent-border);
+      color: var(--color-accent);
+    }
+  }
+
+  .guide-card__footer {
+    display: flex;
+    align-items: center;
+    margin-block-start: var(--space-1);
+  }
+
+  .guides-cta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    border-color: var(--color-accent-border);
+    background-color: var(--color-accent-soft);
+
+    h2 {
+      font-size: var(--text-lg);
+      color: var(--color-accent);
+    }
+
+    p {
+      font-size: var(--text-sm);
+      color: var(--text-primary);
+    }
+  }
+</style>

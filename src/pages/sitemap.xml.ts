@@ -9,6 +9,8 @@ interface SitemapEntry {
 
 const ROUTES: readonly SitemapEntry[] = [
   { path: SITE_CONFIG.routes.home, changefreq: 'weekly', priority: '1.0' },
+  { path: SITE_CONFIG.routes.guides, changefreq: 'weekly', priority: '0.9' },
+  { path: SITE_CONFIG.routes.guideCvAts, changefreq: 'monthly', priority: '0.9' },
   { path: SITE_CONFIG.routes.report, changefreq: 'weekly', priority: '0.8' },
   { path: SITE_CONFIG.routes.methodology, changefreq: 'monthly', priority: '0.9' },
   { path: SITE_CONFIG.routes.privacy, changefreq: 'monthly', priority: '0.6' },

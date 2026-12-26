@@ -66,9 +66,11 @@ procesa todo directamente en tu navegador:
   * PWA instalable y 100% offline: incluye manifest.webmanifest, iconos
     PNG y Service Worker generado en build (deploy/generate-sw-precache.mjs)
     para funcionar incluso en modo avion.
-  * SEO, Open Graph, Schema.org y descubrimiento IA: canonical, Open Graph
-    y Twitter Cards (public/og-image.png), JSON-LD (WebSite, WebApplication,
-    FAQPage, BreadcrumbList), /robots.txt, /sitemap.xml y /llms.txt.
+  * SEO, Open Graph, Schema.org y descubrimiento IA: rutas con barra final
+    (trailingSlash: 'always'), indice editorial /guias/ y guia /guias/cv-ats/,
+    canonical, Open Graph y Twitter Cards (public/og-image.png), JSON-LD
+    (WebSite, WebApplication, CollectionPage, Article, FAQPage,
+    BreadcrumbList), /robots.txt, /sitemap.xml y /llms.txt.
   * Paginas legales adaptadas para Espana: /aviso-legal, /privacidad y
     /cookies.
   * Selector claro/oscuro (sin blanco puro en modo claro; identidad en
@@ -102,15 +104,16 @@ public/           favicon.svg, og-image.png, manifest.webmanifest,
 src/components/   Componentes Astro (BrandLogo, Header, Footer, Icon) y
                   React (CvUploader, ReportView + SCSS)
 src/config/       Marca, autor y rutas centralizadas (site.ts)
-src/data/         Diccionarios ES, taxonomia ESCO, contenido de Home,
-                  directrices, textos legales y catalogo oficial
+src/data/         Diccionarios ES, taxonomia ESCO, guias editoriales,
+                  contenido de Home, directrices, textos legales y catalogo oficial
 src/engine/       Extractor PDF/DOCX, reglas deterministas, matching ESCO,
                   Web Worker de embeddings, almacenamiento IndexedDB,
                   exportadores PDF/DOCX y tests
 src/i18n/         Diccionarios tipados (es activo; listo para en)
 src/layouts/      BaseLayout.astro
-src/pages/        /, /informe, /metodologia, /aviso-legal, /privacidad,
-                  /cookies, /robots.txt, /sitemap.xml, /llms.txt
+src/pages/        /, /guias/, /guias/cv-ats/, /informe/, /metodologia/,
+                  /aviso-legal/, /privacidad/, /cookies/, /robots.txt,
+                  /sitemap.xml, /llms.txt
 src/styles/       SCSS modular (layers, reset, tokens, themes, mixins, main)
 
 

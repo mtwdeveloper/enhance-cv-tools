@@ -34,7 +34,7 @@ Muchas herramientas para revisar CVs exigen registro, cobran suscripciones eleva
 - **Privacidad, PWA y legalidad:**
   - **0 cookies** propias ni de terceros.
   - **PWA instalable y 100% offline:** incluye `manifest.webmanifest`, iconos adaptables y un Service Worker generado en compilación (`deploy/generate-sw-precache.mjs`) que precachea rutas, workers y librerías locales para funcionar incluso en modo avión.
-  - **SEO, Open Graph, Schema.org y descubrimiento IA:** etiquetas `canonical`, Open Graph + Twitter Cards (`public/og-image.png`), JSON-LD (`WebSite`, `WebApplication`, `FAQPage`, `BreadcrumbList`), `/robots.txt`, `/sitemap.xml` y `/llms.txt`.
+  - **SEO, Open Graph, Schema.org y descubrimiento IA:** rutas normalizadas con barra final (`trailingSlash: 'always'`), índice editorial `/guias/` y guía `/guias/cv-ats/`, etiquetas `canonical`, Open Graph + Twitter Cards (`public/og-image.png`), JSON-LD (`WebSite`, `WebApplication`, `CollectionPage`, `Article`, `FAQPage`, `BreadcrumbList`), `/robots.txt`, `/sitemap.xml` y `/llms.txt`.
   - Páginas legales adaptadas para España: `/aviso-legal`, `/privacidad` y `/cookies`.
   - Selector de tema **claro / oscuro** (modo claro sin blanco puro, identidad corporativa en gradación de verdes).
   - Configuraciones de **CSP estricto** listas para **Coolify + Traefik + Cloudflare** en `deploy/`.
@@ -74,6 +74,7 @@ Muchas herramientas para revisar CVs exigen registro, cobran suscripciones eleva
 │   ├── data/
 │   │   ├── dictionaries/es/ # Verbos de acción, clichés, secciones, patrones RGPD
 │   │   ├── esco/            # Subconjunto curado de competencias ESCO (UE)
+│   │   ├── guides/          # Guías editoriales basadas en evidencia (/guias/cv-ats/)
 │   │   ├── guidelines/      # Directrices esenciales de la Home
 │   │   ├── home/            # Secciones editoriales de la Home (4 pasos, funciones, filosofía, FAQ)
 │   │   ├── legal/           # Contenido de Aviso Legal, Privacidad y Cookies
@@ -90,7 +91,7 @@ Muchas herramientas para revisar CVs exigen registro, cobran suscripciones eleva
 │   │   └── analyzeCv.ts     # Orquestador determinista
 │   ├── i18n/                # Diccionarios tipados (es activo; listo para en)
 │   ├── layouts/             # BaseLayout.astro
-│   ├── pages/               # /, /informe, /metodologia, /aviso-legal, /privacidad, /cookies, /robots.txt, /sitemap.xml, /llms.txt
+│   ├── pages/               # /, /guias/, /guias/cv-ats/, /informe/, /metodologia/, /aviso-legal/, /privacidad/, /cookies/, /robots.txt, /sitemap.xml, /llms.txt
 │   └── styles/              # SCSS modular (layers, reset, tokens, themes, mixins, main)
 ├── AGENTS.md                # Convenciones del proyecto para agentes y colaboradores
 ├── LICENSE                  # Licencia MIT

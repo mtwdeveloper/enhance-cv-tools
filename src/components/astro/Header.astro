@@ -23,6 +23,12 @@ const navItems = [
     isCurrentPage: currentPath.startsWith(SITE_CONFIG.routes.report),
   },
   {
+    href: SITE_CONFIG.routes.guides,
+    label: t.nav.guides,
+    isActive: currentPath.startsWith(SITE_CONFIG.routes.guides),
+    isCurrentPage: currentPath === SITE_CONFIG.routes.guides,
+  },
+  {
     href: SITE_CONFIG.routes.methodology,
     label: t.nav.methodology,
     isActive: currentPath.startsWith(SITE_CONFIG.routes.methodology),
